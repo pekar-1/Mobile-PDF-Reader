@@ -139,6 +139,9 @@ class LibraryRepository(
         return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
     }
 
+    fun fileName(uri: Uri): 
+        String = displayName(uri)
+
     private fun displayName(uri: Uri): String {
         appContext.contentResolver.query(
             uri,

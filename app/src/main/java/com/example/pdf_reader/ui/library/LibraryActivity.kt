@@ -26,6 +26,7 @@ import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
 
 class LibraryActivity : ComponentActivity() {
     private val viewModel: LibraryViewModel by viewModels()
+    private val mergeViewModel: MergeViewModel by viewModels()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -41,6 +42,8 @@ class LibraryActivity : ComponentActivity() {
                 val query by viewModel.query.collectAsStateWithLifecycle()
                 val opening by viewModel.opening.collectAsStateWithLifecycle()
                 val removal by viewModel.removal.collectAsStateWithLifecycle()
+                val mergeSession by mergeViewModel.session.collectAsStateWithLifecycle()
+                val mergeDocuments by mergeViewModel.documents.collectAsStateWithLifecycle()
 
                 val picker = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocument(),
@@ -55,6 +58,32 @@ class LibraryActivity : ComponentActivity() {
                     viewModel.onPicked(picked)
                 }
 
+                val addForMerge = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument(),
+                ) { picked ->
+                    if (picked == null) return@rememberLauncherForActivityResult
+                    runCatching {
+                        contentResolver.takePersistableUriPermission(
+                            picked,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                    }
+                    mergeViewModel.addFromFile(picked)
+                }
+
+                val saveMerge = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument("application/pdf"),
+                ) { created ->
+                    if (created == null) return@rememberLauncherForActivityResult
+                    runCatching {
+                        contentResolver.takePersistableUriPermission(
+                            created,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                        )
+                    }
+                    mergeViewModel.save(created)
+                }
+
                 LaunchedEffect(viewModel) {
                     viewModel.messages.collect { message ->
                         Toast.makeText(this@LibraryActivity, message, Toast.LENGTH_SHORT).show()
@@ -65,8 +94,29 @@ class LibraryActivity : ComponentActivity() {
                         startActivity(ReaderActivity.intent(this@LibraryActivity, target))
                     }
                 }
+                LaunchedEffect(mergeViewModel) {
+                    mergeViewModel.messages.collect { message ->
+                        Toast.makeText(this@LibraryActivity, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
 
-                Scaffold(
+                val merging = mergeSession
+                if (merging != null) {
+                    MergeScreen(
+                        documents = mergeDocuments,
+                        session = merging,
+                        onBack = mergeViewModel::back,
+                        onToggle = mergeViewModel::toggle,
+                        onAddFile = { addForMerge.launch(arrayOf("application/pdf")) },
+                        onContinue = mergeViewModel::continueToOrder,
+                        onMoveUp = { mergeViewModel.move(it, -1) },
+                        onMoveDown = { mergeViewModel.move(it, 1) },
+                        onSave = {
+                            saveMerge.launch(suggestedMergeFileName(merging.anchorName))
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = MaterialTheme.colorScheme.background,
                 ) { innerPadding ->
@@ -85,7 +135,7 @@ class LibraryActivity : ComponentActivity() {
                         onConfirmRemove = viewModel::confirmRemove,
                         onDismissRemove = viewModel::dismissRemove,
                         onEditPages = { },
-                        onMergeWith = { },
+                        onMergeWith = mergeViewModel::start,
                         language = AppLanguage.get(this@LibraryActivity),
                         onLanguageChange = { AppLanguage.set(this@LibraryActivity, it) },
                         modifier = Modifier.padding(innerPadding),

@@ -34,6 +34,21 @@
     <string name="library_card_remove">Usuń z biblioteki</string>
     <string name="library_card_edit_pages">Edytuj strony</string>
     <string name="library_card_merge">Połącz z innymi</string>
+    <string name="merge_title">Połącz PDFy</string>
+    <string name="merge_order_title">Kolejność</string>
+    <string name="merge_pick_hint">Dotknij innych dokumentów, aby je dodać.</string>
+    <string name="merge_add_file">Wybierz inny</string>
+    <string name="merge_combine">Połącz (%1$d)</string>
+    <string name="merge_order_hint">Dokumenty zostaną połączone w tej kolejności. Oryginały bez zmian.</string>
+    <string name="merge_move_up">Przesuń w górę</string>
+    <string name="merge_move_down">Przesuń w dół</string>
+    <string name="merge_save_copy">Zapisz kopię</string>
+    <string name="merge_saved">Zapisano kopię</string>
+    <string name="merge_error">Nie udało połączyć się plików</string>
+    <string name="merge_error_read">Nie można odczytać „%1$s”</string>
+    <string name="merge_same_file">Wybierz nowy plik. Oryginały zostają bez zmian.</string>
+    <string name="merge_extras">Dodane z pliku</string>
+    <string name="merge_empty_result">Te pliki nie mają stron do skopiowania</string>
 
     <!-- New tag dialog -->
     <string name="tag_dialog_title">Nowy tag</string>

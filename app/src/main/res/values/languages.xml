@@ -34,6 +34,21 @@
     <string name="library_card_remove">Remove from library</string>
     <string name="library_card_edit_pages">Edit pages</string>
     <string name="library_card_merge">Merge with others</string>
+    <string name="merge_title">Merge PDFs</string>
+    <string name="merge_order_title">Order</string>
+    <string name="merge_pick_hint">Tap other documents to add them.</string>
+    <string name="merge_add_file">Choose another</string>
+    <string name="merge_combine">Merge (%1$d)</string>
+    <string name="merge_order_hint">Documents will be merged in this order. Originals stay unchanged.</string>
+    <string name="merge_move_up">Move up</string>
+    <string name="merge_move_down">Move down</string>
+    <string name="merge_save_copy">Save a copy</string>
+    <string name="merge_saved">Saved a copy</string>
+    <string name="merge_error">Could not merge the files</string>
+    <string name="merge_error_read">Cannot read “%1$s”</string>
+    <string name="merge_same_file">Pick a new file. The originals stay unchanged.</string>
+    <string name="merge_extras">Added from file</string>
+    <string name="merge_empty_result">These files have no pages to copy</string>
 
     <!-- New tag dialog -->
     <string name="tag_dialog_title">New tag</string>

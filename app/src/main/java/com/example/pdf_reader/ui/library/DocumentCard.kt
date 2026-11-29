@@ -121,7 +121,12 @@ fun DocumentCard(
                     }
                 }
                 Text(
-                    "${relativeOpenedAt(resources, doc.lastOpenedAt, nowMs)}  ·  ${pageCountLabel(resources, doc.pageCount)}",
+                    "${relativeOpenedAt(resources, doc.lastOpenedAt, nowMs)}  ·  ${
+                        pageCountLabel(
+                            resources,
+                            doc.pageCount
+                        )
+                    }",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 1.dp),
@@ -143,7 +148,7 @@ fun DocumentCard(
 }
 
 @Composable
-private fun TagChip(tag: TagEntity, onRemove: () -> Unit) {
+internal fun TagChip(tag: TagEntity, onRemove: (() -> Unit)? = null) {
     val color = Color(tag.colorArgb)
     Row(
         modifier = Modifier
@@ -151,7 +156,7 @@ private fun TagChip(tag: TagEntity, onRemove: () -> Unit) {
             .clip(ChipShape)
             .background(color.copy(alpha = 0.18f))
             .border(1.dp, color.copy(alpha = 0.4f), ChipShape)
-            .padding(start = 8.dp, end = 2.dp),
+            .padding(start = 8.dp, end = if (onRemove == null) 8.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -161,19 +166,21 @@ private fun TagChip(tag: TagEntity, onRemove: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Box(
-            Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onRemove),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Filled.Close,
-                contentDescription = null,
-                modifier = Modifier.size(11.dp),
-                tint = color,
-            )
+        if (onRemove != null) {
+            Box(
+                Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onRemove),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(11.dp),
+                    tint = color,
+                )
+            }
         }
     }
 }
@@ -198,7 +205,7 @@ private fun AddTagButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DocumentThumb(file: File, version: Long?, displayName: String) {
+internal fun DocumentThumb(file: File, version: Long?, displayName: String) {
     val bitmap by produceState(initialValue = null as android.graphics.Bitmap?, file, version) {
         value = withContext(Dispatchers.IO) {
             version
