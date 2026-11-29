@@ -105,6 +105,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         _removal.value = RemovalRequest(item.document.hash, item.document.displayName, unavailable = false)
     }
 
+    fun reportUnavailable(item: DocumentWithTags) {
+        _removal.value = RemovalRequest(item.document.hash, item.document.displayName, unavailable = true)
+    }
+
     fun dismissRemove() {
         _removal.value = null
     }

@@ -49,6 +49,15 @@
     <string name="merge_same_file">Pick a new file. The originals stay unchanged.</string>
     <string name="merge_extras">Added from file</string>
     <string name="merge_empty_result">These files have no pages to copy</string>
+    <string name="pages_hint">Tap a page to select it. Rotate uses the selection, or every page when nothing is selected. Extract keeps only the selected pages.</string>
+    <string name="pages_rotate">Rotate 90°</string>
+    <string name="pages_extract">Extract (%1$d)</string>
+    <string name="pages_extract_need">Select the pages to extract</string>
+    <string name="pages_saved">Saved a copy</string>
+    <string name="pages_error">Could not edit the pages</string>
+    <string name="pages_cannot_open">Cannot open this PDF</string>
+    <string name="pages_same_file">Pick a new file. The original stays unchanged.</string>
+    <string name="reader_more">More</string>
 
     <!-- New tag dialog -->
     <string name="tag_dialog_title">New tag</string>

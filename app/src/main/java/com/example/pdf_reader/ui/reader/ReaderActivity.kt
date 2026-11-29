@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.pdf_reader.data.AppLanguage
 import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.ui.library.OpenDocument
+import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
@@ -56,6 +57,15 @@ class ReaderActivity : ComponentActivity() {
                         viewModel = model,
                         displayName = displayName.ifBlank { "PDF" },
                         onBack = ::finish,
+                        onEditPages = {
+                            startActivity(
+                                PageEditorActivity.intent(
+                                    this@ReaderActivity,
+                                    uri,
+                                    displayName.ifBlank { "PDF" },
+                                ),
+                            )
+                        },
                         modifier = Modifier
                             .fillMaxSize()
                             .imePadding(),
