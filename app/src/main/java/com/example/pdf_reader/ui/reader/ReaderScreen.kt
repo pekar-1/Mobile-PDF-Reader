@@ -49,6 +49,7 @@ internal fun ReaderScreen(
     viewModel: ReaderViewModel,
     displayName: String,
     onBack: () -> Unit,
+    onEditPages: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
@@ -174,6 +175,7 @@ internal fun ReaderScreen(
                         onNightModeChange = { wantDark ->
                             setThemeMode(if (wantDark) AppSettings.THEME_DARK else AppSettings.THEME_LIGHT)
                         },
+                        onEditPages = onEditPages,
                         onBack = onBack,
                         modifier = Modifier
                             .fillMaxWidth()

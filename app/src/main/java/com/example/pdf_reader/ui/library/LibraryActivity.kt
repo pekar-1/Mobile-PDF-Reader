@@ -19,6 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.net.toUri
+import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.reader.ReaderActivity
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
@@ -134,7 +137,20 @@ class LibraryActivity : ComponentActivity() {
                         onRequestRemove = viewModel::requestRemove,
                         onConfirmRemove = viewModel::confirmRemove,
                         onDismissRemove = viewModel::dismissRemove,
-                        onEditPages = { },
+                        onEditPages = { item ->
+                            val uri = item.document.uri.toUri()
+                            if (!LibraryRepository.get(this@LibraryActivity).canRead(uri)) {
+                                viewModel.reportUnavailable(item)
+                            } else {
+                                startActivity(
+                                    PageEditorActivity.intent(
+                                        this@LibraryActivity,
+                                        uri,
+                                        item.document.displayName,
+                                    ),
+                                )
+                            }
+                        },
                         onMergeWith = mergeViewModel::start,
                         language = AppLanguage.get(this@LibraryActivity),
                         onLanguageChange = { AppLanguage.set(this@LibraryActivity, it) },
