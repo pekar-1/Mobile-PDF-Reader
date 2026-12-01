@@ -60,14 +60,14 @@ class PdfLinkNativeTest {
     }
 
     @Test
-    fun asciiUriLinkIsReturnedAsIs() = runBlocking {
+    fun shouldReturnUriAsIsWhenAscii() = runBlocking {
         PdfDocumentManager.open(linksPdf()).use { manager ->
             assertEquals(PdfLink.Uri("https://example.com/a?b=1"), linkAt(manager, asciiRect))
         }
     }
 
     @Test
-    fun nonAsciiUriLinkIsPercentEncoded() = runBlocking {
+    fun shouldPercentEncodeUriWhenNonAscii() = runBlocking {
         PdfDocumentManager.open(linksPdf()).use { manager ->
             assertEquals(
                 PdfLink.Uri("https://pl.wikipedia.org/wiki/%C5%81%C3%B3d%C5%BA%20x"),
@@ -77,7 +77,7 @@ class PdfLinkNativeTest {
     }
 
     @Test
-    fun destAndGoToActionPointToPages() = runBlocking {
+    fun shouldReturnPageWhenLinkIsDestOrGoTo() = runBlocking {
         PdfDocumentManager.open(linksPdf()).use { manager ->
             assertEquals(PdfLink.Page(2), linkAt(manager, gotoRect))
             assertEquals(PdfLink.Page(1), linkAt(manager, gotoActionRect))
@@ -85,7 +85,7 @@ class PdfLinkNativeTest {
     }
 
     @Test
-    fun plainTextUrlIsAWebLink() = runBlocking {
+    fun shouldFindWebLinkWhenUrlIsPlainText() = runBlocking {
         PdfDocumentManager.open(linksPdf()).use { manager ->
             // "Visit www.example.org today" at (72, 700), Helvetica 24: the URL starts near x = 135.
             val link = manager.linkAt(0, 200f / 612f, 1f - 708f / 792f)
@@ -94,7 +94,7 @@ class PdfLinkNativeTest {
     }
 
     @Test
-    fun emptySpotHasNoLink() = runBlocking {
+    fun shouldReturnNullWhenSpotHasNoLink() = runBlocking {
         PdfDocumentManager.open(linksPdf()).use { manager ->
             assertNull(manager.linkAt(0, 0.95f, 0.95f))
         }

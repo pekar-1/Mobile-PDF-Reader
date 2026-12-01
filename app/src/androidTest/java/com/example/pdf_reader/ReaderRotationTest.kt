@@ -59,7 +59,7 @@ class ReaderRotationTest {
     }
 
     @Test
-    fun recreateKeepsDocumentAndPage() {
+    fun shouldKeepDocumentAndPageWhenActivityIsRecreated() {
         val scenario = ActivityScenario.launch<ReaderActivity>(readerIntent())
         val manager = scenario.awaitManager()
         scenario.read { it.viewModel!!.onPageChanged(5) }

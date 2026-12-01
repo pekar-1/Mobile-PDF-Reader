@@ -30,7 +30,7 @@ class TextGeometryTest {
         File(cacheDir, name).apply { writeBytes(TestPdfs.build(rotate = rotate)) }
 
     @Test
-    fun charBoxCenterHitsSameChar() {
+    fun shouldHitSameCharWhenTappingCharBoxCenter() {
         PdfDocument.open(pdf("geom-hit.pdf")).use { doc ->
             doc.openPage(0).use { page ->
                 val text = page.openTextPage()
@@ -46,7 +46,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun normRectMatchesPagePositionWithoutRotation() {
+    fun shouldMatchPagePositionWhenPageIsNotRotated() {
         PdfDocument.open(pdf("geom-0.pdf")).use { doc ->
             doc.openPage(0).use { page ->
                 val box = page.openTextPage().charBox(0)!!
@@ -59,7 +59,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun normRectFollowsPageRotation() {
+    fun shouldFollowRotationWhenPageIsRotated() {
         PdfDocument.open(pdf("geom-90.pdf", rotate = 90)).use { doc ->
             doc.openPage(0).use { page ->
                 val box = page.openTextPage().charBox(0)!!
@@ -73,7 +73,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun normToPageInvertsToNorm() {
+    fun shouldRoundTripWhenConvertingNormToPage() {
         for (rotate in listOf(0, 90, 180, 270)) {
             PdfDocument.open(pdf("geom-rt-$rotate.pdf", rotate)).use { doc ->
                 doc.openPage(0).use { page ->
@@ -88,7 +88,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun managerHitTestsWordsAndRects() = runBlocking {
+    fun shouldHitWordsAndRectsWhenManagerHitTests() = runBlocking {
         PdfDocumentManager.open(pdf("geom-mgr.pdf")).use { manager ->
             // "Hello PDFium page one": "PDFium" is chars 6..11.
             val pdfiumRects = manager.rects(TextRange(0, 6, 12))
@@ -104,7 +104,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun managerJoinsTextAcrossPages() = runBlocking {
+    fun shouldJoinTextWhenSelectionSpansPages() = runBlocking {
         PdfDocumentManager.open(pdf("geom-text.pdf")).use { manager ->
             val text = manager.text(listOf(TextRange(0, 18, 21), TextRange(1, 0, 6)))
             assertEquals("one\nSecond", text)
@@ -112,7 +112,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun searchDocumentWrapsFromStartPage() = runBlocking {
+    fun shouldWrapSearchWhenStartingMidDocument() = runBlocking {
         PdfDocumentManager.open(pdf("geom-search.pdf")).use { manager ->
             val results = manager.searchDocument("search target", startPage = 2).toList()
             assertEquals(listOf(2, 0, 1), results.map { it.pageIndex })
@@ -126,7 +126,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun regionRenderMatchesCropOfFullRender() = runBlocking {
+    fun shouldMatchFullRenderCropWhenRenderingRegion() = runBlocking {
         PdfDocumentManager.open(pdf("geom-region.pdf")).use { manager ->
             val full = manager.renderBitmap(0, 1200)
             val region = android.graphics.Rect(100, 50, 500, 250) // Covers the text line.
@@ -147,7 +147,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun largeWidthIsCapped() = runBlocking {
+    fun shouldCapBitmapWhenWidthIsLarge() = runBlocking {
         PdfDocumentManager.open(pdf("geom-cap.pdf")).use { manager ->
             assertTrue(manager.isRenderCapped(0, 6000))
             assertTrue(!manager.isRenderCapped(0, 1000))
@@ -155,7 +155,7 @@ class TextGeometryTest {
     }
 
     @Test
-    fun searchIsCaseInsensitiveByDefault() = runBlocking {
+    fun shouldIgnoreCaseWhenSearchingByDefault() = runBlocking {
         PdfDocumentManager.open(pdf("geom-case.pdf")).use { manager ->
             val hits = manager.searchDocument("SEARCH TARGET").toList().flatMap { it.hits }
             assertEquals(2, hits.size)

@@ -42,7 +42,7 @@ class LibraryRepositoryTest {
         repo.observeDocuments().first().single { it.document.hash == hash }.tags.map { it.name }
 
     @Test
-    fun tagsAreCaseInsensitiveAndShareColor() = runBlocking {
+    fun shouldShareTagAndColorWhenNamesDifferInCase() = runBlocking {
         repo.rememberDocument("a", "content://a", "A.pdf")
         repo.rememberDocument("b", "content://b", "B.pdf")
 
@@ -58,7 +58,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun removingLastUseDeletesTag() = runBlocking {
+    fun shouldDeleteTagWhenLastUseIsRemoved() = runBlocking {
         repo.rememberDocument("a", "content://a", "A.pdf")
         repo.rememberDocument("b", "content://b", "B.pdf")
         repo.addTag("a", "work", 1)
@@ -73,7 +73,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun removeDocumentCascadesAndDropsOrphanTags() = runBlocking {
+    fun shouldDropOrphanTagsWhenDocumentIsRemoved() = runBlocking {
         repo.rememberDocument("a", "content://a", "A.pdf")
         repo.rememberDocument("b", "content://b", "B.pdf")
         repo.addTag("a", "only-a", 1)
@@ -88,7 +88,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun concurrentRememberOfSameDocumentKeepsOneRow() = runBlocking {
+    fun shouldKeepOneRowWhenSameDocumentIsRememberedConcurrently() = runBlocking {
         (1..8).map {
             async(Dispatchers.IO) { repo.rememberDocument("same", "content://same/$it", "Same.pdf") }
         }.awaitAll()
@@ -98,7 +98,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun rememberingExistingDocumentKeepsReadingState() = runBlocking {
+    fun shouldKeepReadingStateWhenDocumentIsRememberedAgain() = runBlocking {
         repo.rememberDocument("a", "content://old", "Old.pdf")
         repo.updatePageCount("a", 10)
         repo.updateLastPage("a", 4)
@@ -115,7 +115,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun lastPageIsClamped() = runBlocking {
+    fun shouldClampLastPageWhenOutOfRange() = runBlocking {
         repo.rememberDocument("a", "content://a", "A.pdf")
 
         repo.updateLastPage("a", -3)

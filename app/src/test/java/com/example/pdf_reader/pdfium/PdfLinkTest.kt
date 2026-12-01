@@ -6,13 +6,13 @@ import org.junit.Test
 
 class PdfLinkTest {
     @Test
-    fun parsesPageAndUri() {
+    fun shouldParsePageAndUriWhenEncodedLinkIsValid() {
         assertEquals(PdfLink.Page(4), PdfLink.parse("P:4"))
         assertEquals(PdfLink.Uri("https://a.b/c?d=1:2"), PdfLink.parse("U:https://a.b/c?d=1:2"))
     }
 
     @Test
-    fun rejectsGarbage() {
+    fun shouldReturnNullWhenEncodedLinkIsMalformed() {
         assertNull(PdfLink.parse(null))
         assertNull(PdfLink.parse("P:x"))
         assertNull(PdfLink.parse("U:  "))

@@ -38,7 +38,7 @@ class PdfPageWindowTest {
     fun tearDown() = manager.close()
 
     @Test
-    fun prefetchRendersNextTwoPages() = runBlocking {
+    fun shouldPrefetchNextTwoPagesWhenViewportIsSet() = runBlocking {
         manager.setViewport(2, 3, WIDTH)
         waitUntil { manager.stats.prefetchCompleted.get() == 2 }
 
@@ -50,7 +50,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun previousPagesStayPinned() = runBlocking {
+    fun shouldKeepPreviousPagesWhenScrollingForward() = runBlocking {
         manager.close()
         manager = PdfDocumentManager.open(sample, cacheMaxBytes = ONE_BITMAP_BYTES)
 
@@ -66,7 +66,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun windowIsClippedToDocument() = runBlocking {
+    fun shouldClipWindowWhenNearDocumentEnd() = runBlocking {
         manager.setViewport(PAGES - 1, PAGES - 1, WIDTH)
         delay(300)
         assertEquals(0, manager.stats.prefetchStarted.get())
@@ -79,7 +79,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun viewportJumpsCancelPrefetch() = runBlocking {
+    fun shouldCancelPrefetchWhenViewportJumps() = runBlocking {
         repeat(20) { i -> manager.setViewport(i % 2 * 5, i % 2 * 5, WIDTH + i) }
         manager.setViewport(0, 0, WIDTH)
         waitUntil { manager.cachedPage(1, WIDTH) != null && manager.cachedPage(2, WIDTH) != null }
@@ -90,7 +90,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun visibleRenderGoesBeforePrefetch() = runBlocking {
+    fun shouldRenderVisiblePageBeforePrefetch() = runBlocking {
         // Registers visible demand before the window is known.
         val visible = async(start = CoroutineStart.UNDISPATCHED) { manager.renderBitmap(0, 2000) }
         manager.setViewport(0, 0, 2000)
@@ -103,7 +103,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun editReappliesWindow() = runBlocking {
+    fun shouldReapplyWindowWhenDocumentIsEdited() = runBlocking {
         manager.setViewport(0, 0, WIDTH)
         waitUntil { manager.stats.prefetchCompleted.get() == 2 }
 
@@ -113,7 +113,7 @@ class PdfPageWindowTest {
     }
 
     @Test
-    fun closeDuringPrefetchIsSafe() = runBlocking {
+    fun shouldNotCrashWhenClosedDuringPrefetch() = runBlocking {
         manager.setViewport(0, 0, 3000)
         manager.close()
         manager.setViewport(1, 1, WIDTH) // Ignored after close.

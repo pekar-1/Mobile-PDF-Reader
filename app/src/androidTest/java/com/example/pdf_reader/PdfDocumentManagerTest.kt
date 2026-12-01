@@ -43,7 +43,7 @@ class PdfDocumentManagerTest {
     fun tearDown() = manager.close()
 
     @Test
-    fun rendersPageToBitmapWithText() = runBlocking {
+    fun shouldRenderTextWhenPageIsRendered() = runBlocking {
         assertEquals(3, manager.pageCount.value)
         val bitmap = manager.renderBitmap(0, 600)
         assertEquals(600, bitmap.width)
@@ -56,7 +56,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun cancelledTokenStopsNativeRenderBeforeDrawing() {
+    fun shouldStopNativeRenderWhenTokenIsCancelled() {
         PdfDocument.open(sample).use { doc ->
             doc.openPage(0).use { page ->
                 PdfRenderCancelToken().use { token ->
@@ -70,7 +70,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun abandonedRendersAreSkipped() = runBlocking {
+    fun shouldSkipRenderWhenRequestIsAbandoned() = runBlocking {
         // UNDISPATCHED: each request is registered before the loop moves on.
         val jobs = (1..30).map { i ->
             launch(start = CoroutineStart.UNDISPATCHED) { manager.renderBitmap(i % 3, 100 + i) }
@@ -89,7 +89,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun identicalRequestsShareOneRender() = runBlocking {
+    fun shouldShareOneRenderWhenRequestsAreIdentical() = runBlocking {
         val first = async(start = CoroutineStart.UNDISPATCHED) { manager.renderBitmap(2, 400) }
         val second = async(start = CoroutineStart.UNDISPATCHED) { manager.renderBitmap(2, 400) }
         val third = async(start = CoroutineStart.UNDISPATCHED) { manager.renderBitmap(2, 400) }
@@ -102,7 +102,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun parallelCallersAreSerialized() = runBlocking {
+    fun shouldSerializeNativeCallsWhenCalledInParallel() = runBlocking {
         val results = (0 until 50).map { i ->
             async(Dispatchers.Default) {
                 if (i % 2 == 0) {
@@ -121,7 +121,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun editInvalidatesRenders() = runBlocking {
+    fun shouldInvalidateRendersWhenDocumentIsEdited() = runBlocking {
         val before = manager.renderBitmap(0, 600)
         val version = manager.version.value
 
@@ -138,7 +138,7 @@ class PdfDocumentManagerTest {
     }
 
     @Test
-    fun closeDuringRendersIsSafe() = runBlocking {
+    fun shouldNotCrashWhenClosedDuringRenders() = runBlocking {
         val outcomes = (1..10).map { i ->
             async(Dispatchers.Default) { runCatching { manager.renderBitmap(i % 3, 500 + i) } }
         }

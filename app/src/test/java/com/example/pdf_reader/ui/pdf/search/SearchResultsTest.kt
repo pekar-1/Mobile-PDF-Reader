@@ -15,7 +15,7 @@ class SearchResultsTest {
         PageSearchResult(index, chars.map { hit(index, it) }, scanned, 4)
 
     @Test
-    fun keepsDocumentOrderWhenPagesArriveWrapped() {
+    fun shouldKeepDocumentOrderWhenPagesArriveWrapped() {
         // Search started at page 2: pages arrive 2, 3, 0, 1.
         val results = SearchResults.EMPTY
             .plus(page(2, 1, 50, 10))
@@ -31,7 +31,7 @@ class SearchResultsTest {
     }
 
     @Test
-    fun indexOfFindsHitAfterInsertions() {
+    fun shouldFindHitIndexWhenPagesWereInserted() {
         var results = SearchResults.EMPTY.plus(page(2, 1, 10))
         val current = results.hits.single()
         assertEquals(0, results.indexOf(current))
@@ -42,7 +42,7 @@ class SearchResultsTest {
     }
 
     @Test
-    fun navigationWraps() {
+    fun shouldWrapAroundWhenNavigatingPastEnds() {
         val results = SearchResults.EMPTY.plus(page(0, 1, 1, 2, 3))
         assertEquals(1, results.next(0))
         assertEquals(0, results.next(2))

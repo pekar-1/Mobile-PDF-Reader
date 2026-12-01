@@ -26,7 +26,7 @@ class PdfiumBridgeTest {
     }
 
     @Test
-    fun readsTextAndSearches() {
+    fun shouldReadTextAndFindMatchesWhenPageHasText() {
         PdfDocument.open(sample).use { doc ->
             assertEquals(3, doc.pageCount)
             doc.openPage(1).use { page ->
@@ -57,7 +57,7 @@ class PdfiumBridgeTest {
     }
 
     @Test
-    fun editsAndSavesNewDocument() {
+    fun shouldKeepEditsWhenNewDocumentIsSaved() {
         val output = File(cacheDir, "edited.pdf")
         PdfDocument.open(sample).use { source ->
             PdfDocument.createNew().use { doc ->
