@@ -41,13 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pdf_reader.data.ThumbnailStore
+import com.example.pdf_reader.ui.LocalThumbnailStore
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.data.db.TagEntity
 import kotlinx.coroutines.Dispatchers
@@ -73,8 +72,8 @@ fun DocumentCard(
     val doc = item.document
     val tags = item.tags.sortedBy { it.name.lowercase() }
     val resources = LocalResources.current
-    val context = LocalContext.current
-    val thumbFile = remember(doc.hash) { ThumbnailStore.file(context, doc.hash) }
+    val thumbnails = LocalThumbnailStore.current
+    val thumbFile = remember(doc.hash) { thumbnails.file(doc.hash) }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),

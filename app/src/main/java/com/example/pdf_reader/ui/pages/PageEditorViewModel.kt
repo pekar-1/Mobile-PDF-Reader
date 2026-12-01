@@ -13,7 +13,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.ContentDocumentFiles
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.pdfium.PageEdits
 import com.example.pdf_reader.pdfium.PdfDocument
 import com.example.pdf_reader.pdfium.PdfDocumentManager
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.FileNotFoundException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -49,7 +49,8 @@ class PageEditorViewModel(
     private val source: Uri,
     val displayName: String,
 ) : AndroidViewModel(application) {
-    private val repo = LibraryRepository.get(application)
+    private val repo = LibraryRepositoryImpl.get(application)
+    private val files = ContentDocumentFiles(application)
     private val closed = AtomicBoolean(false)
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "pdfium-pages").apply { isDaemon = true }
@@ -188,10 +189,7 @@ class PageEditorViewModel(
             try {
                 val pages = withContext(dispatcher + NonCancellable) {
                     val doc = requireDocument()
-                    val resolver = getApplication<Application>().contentResolver
-                    val out = resolver.openFileDescriptor(output, "wt")
-                        ?: throw FileNotFoundException(output.toString())
-                    out.use { doc.saveTo(it, SaveFlags.NO_INCREMENTAL) }
+                    files.openForWrite(output).use { doc.saveTo(it, SaveFlags.NO_INCREMENTAL) }
                     doc.pageCount
                 }
                 val stored = repo.rememberPicked(output)
@@ -219,10 +217,7 @@ class PageEditorViewModel(
 
     private fun openDocument(): Int {
         if (closed.get()) return 0
-        val resolver = getApplication<Application>().contentResolver
-        val input = resolver.openFileDescriptor(source, "r")
-            ?: throw FileNotFoundException(source.toString())
-        val opened = input.use { PdfDocument.open(it) }
+        val opened = files.openDocument(source)
         if (closed.get()) {
             opened.close()
             return 0

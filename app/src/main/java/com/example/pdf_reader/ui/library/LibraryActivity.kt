@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.net.toUri
-import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.FileThumbnailStore
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.reader.ReaderActivity
+import com.example.pdf_reader.ui.LocalThumbnailStore
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
@@ -30,6 +33,7 @@ import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
 class LibraryActivity : ComponentActivity() {
     private val viewModel: LibraryViewModel by viewModels()
     private val mergeViewModel: MergeViewModel by viewModels()
+    private val thumbnails by lazy { FileThumbnailStore(applicationContext) }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -41,6 +45,7 @@ class LibraryActivity : ComponentActivity() {
         setContent {
             val (themeMode, _) = rememberThemeMode()
             Pdf_ReaderTheme(darkTheme = isDarkTheme(themeMode)) {
+            CompositionLocalProvider(LocalThumbnailStore provides thumbnails) {
                 val documents by viewModel.documents.collectAsStateWithLifecycle()
                 val query by viewModel.query.collectAsStateWithLifecycle()
                 val opening by viewModel.opening.collectAsStateWithLifecycle()
@@ -139,7 +144,7 @@ class LibraryActivity : ComponentActivity() {
                         onDismissRemove = viewModel::dismissRemove,
                         onEditPages = { item ->
                             val uri = item.document.uri.toUri()
-                            if (!LibraryRepository.get(this@LibraryActivity).canRead(uri)) {
+                            if (!LibraryRepositoryImpl.get(this@LibraryActivity).canRead(uri)) {
                                 viewModel.reportUnavailable(item)
                             } else {
                                 startActivity(
@@ -157,6 +162,7 @@ class LibraryActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                     )
                 }
+            }
             }
         }
     }

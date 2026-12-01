@@ -1,8 +1,8 @@
-package com.example.pdf_reader.pdfium
+package com.example.pdf_reader.data
 
-import android.content.Context
 import android.net.Uri
-import java.io.FileNotFoundException
+import com.example.pdf_reader.pdfium.PdfDocument
+import com.example.pdf_reader.pdfium.SaveFlags
 
 data class MergeInput(val displayName: String, val uri: Uri)
 
@@ -13,21 +13,16 @@ class MergeDestinationException : Exception()
 class MergeEmptyException : Exception()
 
 // New document. Sources stay open until saveTo. Original files are not written.
-object PdfMerger {
-    fun mergeInto(context: Context, sources: List<MergeInput>, output: Uri): Int {
+class PdfMerger(private val files: DocumentFiles) {
+    fun mergeInto(sources: List<MergeInput>, output: Uri): Int {
         require(sources.size >= 2) { "Need at least two PDFs" }
         if (sources.any { it.uri == output }) throw MergeDestinationException()
-        val resolver = context.contentResolver
         val opened = mutableListOf<PdfDocument>()
         PdfDocument.createNew().use { dest ->
             try {
                 for (source in sources) {
                     val doc = try {
-                        val input = resolver.openFileDescriptor(source.uri, "r")
-                            ?: throw FileNotFoundException(source.uri.toString())
-                        input.use { PdfDocument.open(it) }
-                    } catch (e: MergeSourceException) {
-                        throw e
+                        files.openDocument(source.uri)
                     } catch (e: Exception) {
                         throw MergeSourceException(source.displayName, e)
                     }
@@ -39,9 +34,7 @@ object PdfMerger {
                     }
                 }
                 if (dest.pageCount == 0) throw MergeEmptyException()
-                val out = resolver.openFileDescriptor(output, "wt")
-                    ?: throw FileNotFoundException(output.toString())
-                out.use { dest.saveTo(it, SaveFlags.NO_INCREMENTAL) }
+                files.openForWrite(output).use { dest.saveTo(it, SaveFlags.NO_INCREMENTAL) }
                 return dest.pageCount
             } finally {
                 opened.forEach { runCatching { it.close() } }

@@ -48,7 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.ThumbnailStore
+import com.example.pdf_reader.ui.LocalThumbnailStore
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.data.db.TagEntity
 import java.io.File
@@ -348,8 +348,9 @@ private fun MergeLibraryCard(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
+    val thumbnails = LocalThumbnailStore.current
     val thumbFile = remember(thumbKey) {
-        if (thumbKey != null) ThumbnailStore.file(context, thumbKey)
+        if (thumbKey != null) thumbnails.file(thumbKey)
         else File(context.cacheDir, "merge-no-thumb")
     }
     val borderColor = if (selected) {

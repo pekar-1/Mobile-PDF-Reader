@@ -1,9 +1,8 @@
 package com.example.pdf_reader.pdfium
 
-import android.content.Context
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
 import androidx.core.graphics.createBitmap
-import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -36,7 +35,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileNotFoundException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -413,12 +411,6 @@ class PdfDocumentManager private constructor(
         document.saveTo(file, flags)
     }
 
-    suspend fun saveTo(context: Context, uri: Uri, flags: Int = SaveFlags.NONE) = onDocumentThread {
-        val output = context.contentResolver.openFileDescriptor(uri, "wt")
-            ?: throw FileNotFoundException("Cannot open $uri for writing")
-        output.use { document.saveTo(it, flags) }
-    }
-
     // Safe to call more than once, from any thread.
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
@@ -552,14 +544,8 @@ class PdfDocumentManager private constructor(
         private const val MAX_BITMAP_BYTES = 32L * 1024 * 1024
         private val threadCounter = AtomicInteger()
 
-        suspend fun open(context: Context, uri: Uri, password: String? = null): PdfDocumentManager {
-            val resolver = context.applicationContext.contentResolver
-            return create {
-                val input = resolver.openFileDescriptor(uri, "r")
-                    ?: throw FileNotFoundException("Cannot open $uri")
-                input.use { PdfDocument.open(it, password) } // fd is dup'ed natively.
-            }
-        }
+        suspend fun open(password: String? = null, input: () -> ParcelFileDescriptor): PdfDocumentManager =
+            create { input().use { PdfDocument.open(it, password) } } // fd is dup'ed natively.
 
         suspend fun open(file: File, password: String? = null): PdfDocumentManager =
             create { PdfDocument.open(file, password) }

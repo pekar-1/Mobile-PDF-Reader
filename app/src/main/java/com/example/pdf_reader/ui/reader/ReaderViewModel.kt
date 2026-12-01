@@ -1,7 +1,6 @@
 package com.example.pdf_reader.ui.reader
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -11,12 +10,12 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.pdf_reader.data.LibraryRepository
-import com.example.pdf_reader.data.ThumbnailStore
+import com.example.pdf_reader.data.ContentDocumentFiles
+import com.example.pdf_reader.data.FileThumbnailStore
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.ui.pdf.search.SearchState
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,8 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.FileOutputStream
 
 internal sealed interface ReaderState {
     data object Loading : ReaderState
@@ -40,7 +37,9 @@ internal class ReaderViewModel(
     private val hash: String,
 ) : AndroidViewModel(application) {
 
-    private val repository = LibraryRepository.get(application)
+    private val repository = LibraryRepositoryImpl.get(application)
+    private val files = ContentDocumentFiles(application)
+    private val thumbnails = FileThumbnailStore(application)
 
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Loading)
     val state: StateFlow<ReaderState> = _state.asStateFlow()
@@ -59,7 +58,7 @@ internal class ReaderViewModel(
     @OptIn(FlowPreview::class)
     private suspend fun open() {
         val manager = try {
-            PdfDocumentManager.open(getApplication(), uri)
+            files.openManager(uri)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -88,11 +87,8 @@ internal class ReaderViewModel(
 
     private suspend fun saveThumbnail(manager: PdfDocumentManager, count: Int) {
         try {
-            val image = manager.renderPage(0, ThumbnailStore.renderWidthPx)
-            val file = ThumbnailStore.file(getApplication(), hash)
-            withContext(Dispatchers.IO) {
-                FileOutputStream(file).use { image.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 82, it) }
-            }
+            val image = manager.renderPage(0, thumbnails.widthPx)
+            thumbnails.save(hash, image.asAndroidBitmap())
             repository.updatePreview(hash, count)
         } catch (e: CancellationException) {
             throw e

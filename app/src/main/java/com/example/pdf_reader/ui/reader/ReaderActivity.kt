@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
 import com.example.pdf_reader.data.AppLanguage
 import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.ui.library.OpenDocument
 import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.isDarkTheme
@@ -34,7 +35,7 @@ class ReaderActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        repository = LibraryRepository.get(this)
+        repository = LibraryRepositoryImpl.get(this)
         val uri = intent.data
         val hash = intent.getStringExtra(EXTRA_HASH)
         val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME).orEmpty()

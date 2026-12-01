@@ -3,7 +3,9 @@ package com.example.pdf_reader
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.pdf_reader.data.FileThumbnailStore
 import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.data.db.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -28,7 +30,7 @@ class LibraryRepositoryTest {
     fun setUp() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-        repo = LibraryRepository(context, db)
+        repo = LibraryRepositoryImpl(context, db, FileThumbnailStore(context))
     }
 
     @After

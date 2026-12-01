@@ -6,13 +6,14 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.data.db.DocumentWithTags
-import com.example.pdf_reader.pdfium.MergeDestinationException
-import com.example.pdf_reader.pdfium.MergeEmptyException
-import com.example.pdf_reader.pdfium.MergeInput
-import com.example.pdf_reader.pdfium.MergeSourceException
-import com.example.pdf_reader.pdfium.PdfMerger
+import com.example.pdf_reader.data.ContentDocumentFiles
+import com.example.pdf_reader.data.MergeDestinationException
+import com.example.pdf_reader.data.MergeEmptyException
+import com.example.pdf_reader.data.MergeInput
+import com.example.pdf_reader.data.MergeSourceException
+import com.example.pdf_reader.data.PdfMerger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +27,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MergeViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo = LibraryRepository.get(application)
+    private val repo = LibraryRepositoryImpl.get(application)
+    private val merger = PdfMerger(ContentDocumentFiles(application))
 
     private val _session = MutableStateFlow<MergeSession?>(null)
     val session: StateFlow<MergeSession?> = _session.asStateFlow()
@@ -133,7 +135,7 @@ class MergeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val pages = withContext(Dispatchers.IO) {
-                    PdfMerger.mergeInto(getApplication(), inputs, output)
+                    merger.mergeInto(inputs, output)
                 }
                 val document = repo.rememberPicked(output)
                 repo.updatePageCount(document.hash, pages)

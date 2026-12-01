@@ -6,7 +6,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.LibraryRepositoryImpl
 import com.example.pdf_reader.data.db.DocumentWithTags
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +32,7 @@ data class OpenDocument(
 )
 
 class LibraryViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo = LibraryRepository.get(application)
+    private val repo = LibraryRepositoryImpl.get(application)
 
     private fun cannotOpenMessage(): String =
         getApplication<Application>().getString(R.string.library_error_cannot_open_file)
