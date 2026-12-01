@@ -118,8 +118,8 @@ class LibraryRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun canRead(uri: Uri): Boolean {
-        return try {
+    override suspend fun canRead(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        try {
             appContext.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
         } catch (_: Exception) {
             false

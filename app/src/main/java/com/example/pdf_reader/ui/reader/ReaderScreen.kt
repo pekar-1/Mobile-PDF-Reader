@@ -34,6 +34,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.pdf_reader.R
 import com.example.pdf_reader.ui.pdf.PdfViewer
 import com.example.pdf_reader.ui.pdf.ReadingMode
@@ -54,6 +56,7 @@ internal fun ReaderScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val pageIndex by viewModel.pageIndex.collectAsState()
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.saveProgress() }
     val open = state as? ReaderState.Open
     val manager = open?.manager
     val search = open?.search

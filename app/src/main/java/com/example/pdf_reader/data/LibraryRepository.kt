@@ -33,7 +33,7 @@ interface LibraryRepository {
 
     suspend fun removeDocument(hash: String)
 
-    fun canRead(uri: Uri): Boolean
+    suspend fun canRead(uri: Uri): Boolean
 
     fun fileName(uri: Uri): String
 }

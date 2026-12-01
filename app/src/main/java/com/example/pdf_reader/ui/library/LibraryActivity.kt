@@ -20,8 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.core.net.toUri
-import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.ThumbnailStore
 import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.reader.ReaderActivity
@@ -34,9 +32,6 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class LibraryActivity : ComponentActivity() {
-    @Inject
-    lateinit var repository: LibraryRepository
-
     @Inject
     lateinit var thumbnails: ThumbnailStore
 
@@ -110,6 +105,11 @@ class LibraryActivity : ComponentActivity() {
                             startActivity(ReaderActivity.intent(this@LibraryActivity, target))
                         }
                     }
+                    LaunchedEffect(viewModel) {
+                        viewModel.editEvents.collect { target ->
+                            startActivity(PageEditorActivity.intent(this@LibraryActivity, target.uri, target.displayName))
+                        }
+                    }
                     LaunchedEffect(mergeViewModel) {
                         mergeViewModel.messages.collect { message ->
                             Toast.makeText(this@LibraryActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
@@ -150,20 +150,7 @@ class LibraryActivity : ComponentActivity() {
                             onRequestRemove = viewModel::requestRemove,
                             onConfirmRemove = viewModel::confirmRemove,
                             onDismissRemove = viewModel::dismissRemove,
-                            onEditPages = { item ->
-                                val uri = item.document.uri.toUri()
-                                if (!repository.canRead(uri)) {
-                                    viewModel.reportUnavailable(item)
-                                } else {
-                                    startActivity(
-                                        PageEditorActivity.intent(
-                                            this@LibraryActivity,
-                                            uri,
-                                            item.document.displayName,
-                                        ),
-                                    )
-                                }
-                            },
+                            onEditPages = viewModel::editPages,
                             onMergeWith = mergeViewModel::start,
                             language = AppLanguage.get(this@LibraryActivity),
                             onLanguageChange = { AppLanguage.set(this@LibraryActivity, it) },

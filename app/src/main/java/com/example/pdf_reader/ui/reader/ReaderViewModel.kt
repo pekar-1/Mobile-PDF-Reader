@@ -53,6 +53,10 @@ internal class ReaderViewModel @AssistedInject constructor(
         _pageIndex.value = page
     }
 
+    fun saveProgress() {
+        if (_state.value is ReaderState.Open) repository.saveLastPageAsync(hash, _pageIndex.value)
+    }
+
     @OptIn(FlowPreview::class)
     private suspend fun open() {
         val manager = try {
@@ -96,10 +100,8 @@ internal class ReaderViewModel @AssistedInject constructor(
     }
 
     override fun onCleared() {
-        (_state.value as? ReaderState.Open)?.let {
-            repository.saveLastPageAsync(hash, _pageIndex.value)
-            it.manager.close()
-        }
+        saveProgress()
+        (_state.value as? ReaderState.Open)?.manager?.close()
     }
 
     @AssistedFactory

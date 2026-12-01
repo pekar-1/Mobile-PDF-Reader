@@ -118,6 +118,6 @@ private class FakeLibraryRepository : LibraryRepository {
     override suspend fun removeDocument(hash: String) {
         removed += hash
     }
-    override fun canRead(uri: Uri): Boolean = true
+    override suspend fun canRead(uri: Uri): Boolean = true
     override fun fileName(uri: Uri): String = ""
 }

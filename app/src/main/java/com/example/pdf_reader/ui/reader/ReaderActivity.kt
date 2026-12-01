@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import com.example.pdf_reader.data.AppLanguage
-import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.library.OpenDocument
 import com.example.pdf_reader.ui.pages.PageEditorActivity
@@ -22,15 +21,9 @@ import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.withCreationCallback
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReaderActivity : ComponentActivity() {
-    @Inject
-    lateinit var repository: LibraryRepository
-
-    private var documentHash: String? = null
-
     internal var viewModel: ReaderViewModel? = null
         private set
 
@@ -47,7 +40,6 @@ class ReaderActivity : ComponentActivity() {
             finish()
             return
         }
-        documentHash = hash
         val model: ReaderViewModel by viewModels(
             extrasProducer = {
                 defaultViewModelCreationExtras.withCreationCallback<ReaderViewModel.Factory> {
@@ -82,13 +74,6 @@ class ReaderActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        val hash = documentHash ?: return
-        val model = viewModel ?: return
-        if (model.state.value is ReaderState.Open) repository.saveLastPageAsync(hash, model.pageIndex.value)
     }
 
     companion object {

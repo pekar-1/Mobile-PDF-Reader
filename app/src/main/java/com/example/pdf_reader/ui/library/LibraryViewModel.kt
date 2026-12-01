@@ -47,6 +47,9 @@ class LibraryViewModel @Inject constructor(
     private val _openEvents = MutableSharedFlow<OpenDocument>(extraBufferCapacity = 1)
     val openEvents = _openEvents.asSharedFlow()
 
+    private val _editEvents = MutableSharedFlow<OpenDocument>(extraBufferCapacity = 1)
+    val editEvents = _editEvents.asSharedFlow()
+
     private val _removal = MutableStateFlow<RemovalRequest?>(null)
 
     val removal: StateFlow<RemovalRequest?> = _removal.asStateFlow()
@@ -78,14 +81,23 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun openExisting(item: DocumentWithTags) {
-        val uri = item.document.uri.toUri()
-        if (!repo.canRead(uri)) {
-            _removal.value = RemovalRequest(item.document.hash, item.document.displayName, unavailable = true)
-            return
-        }
         viewModelScope.launch {
+            if (!repo.canRead(item.document.uri.toUri())) {
+                reportUnavailable(item)
+                return@launch
+            }
             repo.touchOpened(item.document.hash)
             emitOpen(item.document.uri, item.document.hash, item.document.displayName)
+        }
+    }
+
+    fun editPages(item: DocumentWithTags) {
+        viewModelScope.launch {
+            if (repo.canRead(item.document.uri.toUri())) {
+                _editEvents.emit(OpenDocument(item.document.uri.toUri(), item.document.hash, item.document.displayName))
+            } else {
+                reportUnavailable(item)
+            }
         }
     }
 
