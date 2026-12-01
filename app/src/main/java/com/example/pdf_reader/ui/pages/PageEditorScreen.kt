@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.pdf_reader.R
+import com.example.pdf_reader.ui.asString
 
 private val CellShape = RoundedCornerShape(12.dp)
 
@@ -110,7 +111,7 @@ fun PageEditorScreen(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     failed != null -> Text(
-                        failed,
+                        failed.asString(),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier

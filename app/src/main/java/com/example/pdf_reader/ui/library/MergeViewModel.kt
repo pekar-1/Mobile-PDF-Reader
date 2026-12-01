@@ -1,13 +1,13 @@
 package com.example.pdf_reader.ui.library
 
-import android.app.Application
 import android.net.Uri
 import androidx.core.net.toUri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
 import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.db.DocumentWithTags
+import com.example.pdf_reader.ui.UiText
 import com.example.pdf_reader.data.MergeDestinationException
 import com.example.pdf_reader.data.MergeEmptyException
 import com.example.pdf_reader.data.MergeInput
@@ -29,14 +29,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MergeViewModel @Inject constructor(
-    application: Application,
     private val repo: LibraryRepository,
     private val merger: PdfMerger,
-) : AndroidViewModel(application) {
+) : ViewModel() {
     private val _session = MutableStateFlow<MergeSession?>(null)
     val session: StateFlow<MergeSession?> = _session.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
     val messages = _messages.asSharedFlow()
 
     val documents: StateFlow<List<DocumentWithTags>> = repo.observeDocuments()
@@ -127,11 +126,11 @@ class MergeViewModel @Inject constructor(
         val outputString = output.toString()
         val inputs = resolve(session)
         if (inputs == null) {
-            viewModelScope.launch { _messages.emit(text(R.string.merge_error)) }
+            viewModelScope.launch { _messages.emit(UiText.Res(R.string.merge_error)) }
             return
         }
         if (inputs.any { it.uri.toString() == outputString }) {
-            viewModelScope.launch { _messages.emit(text(R.string.merge_same_file)) }
+            viewModelScope.launch { _messages.emit(UiText.Res(R.string.merge_same_file)) }
             return
         }
         _session.value = session.copy(saving = true)
@@ -143,17 +142,17 @@ class MergeViewModel @Inject constructor(
                 val document = repo.rememberPicked(output)
                 repo.updatePageCount(document.hash, pages)
                 _session.value = null
-                _messages.emit(text(R.string.merge_saved))
+                _messages.emit(UiText.Res(R.string.merge_saved))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: MergeDestinationException) {
-                _messages.emit(text(R.string.merge_same_file))
+                _messages.emit(UiText.Res(R.string.merge_same_file))
             } catch (e: MergeSourceException) {
-                _messages.emit(text(R.string.merge_error_read, e.displayName))
+                _messages.emit(UiText.Res(R.string.merge_error_read, listOf(e.displayName)))
             } catch (_: MergeEmptyException) {
-                _messages.emit(text(R.string.merge_empty_result))
+                _messages.emit(UiText.Res(R.string.merge_empty_result))
             } catch (e: Exception) {
-                _messages.emit(e.message?.takeIf { it.isNotBlank() } ?: text(R.string.merge_error))
+                _messages.emit(UiText.of(e, R.string.merge_error))
             } finally {
                 _session.value = _session.value?.copy(saving = false)
             }
@@ -172,7 +171,4 @@ class MergeViewModel @Inject constructor(
             MergeInput(name, uri.toUri())
         }
     }
-
-    private fun text(id: Int, vararg args: Any): String =
-        getApplication<Application>().getString(id, *args)
 }

@@ -1,13 +1,13 @@
 package com.example.pdf_reader.ui.library
 
-import android.app.Application
 import android.net.Uri
 import androidx.core.net.toUri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
 import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.db.DocumentWithTags
+import com.example.pdf_reader.ui.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,17 +35,13 @@ data class OpenDocument(
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
-    application: Application,
     private val repo: LibraryRepository,
-) : AndroidViewModel(application) {
-    private fun cannotOpenMessage(): String =
-        getApplication<Application>().getString(R.string.library_error_cannot_open_file)
-
+) : ViewModel() {
     val query = MutableStateFlow("")
     private val _opening = MutableStateFlow(false)
     val opening: StateFlow<Boolean> = _opening.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
     val messages = _messages.asSharedFlow()
 
     private val _openEvents = MutableSharedFlow<OpenDocument>(extraBufferCapacity = 1)
@@ -74,7 +70,7 @@ class LibraryViewModel @Inject constructor(
                 val document = repo.rememberPicked(uri)
                 emitOpen(document.uri, document.hash, document.displayName)
             } catch (e: Exception) {
-                _messages.emit(e.message?.takeIf { it.isNotBlank() } ?: cannotOpenMessage())
+                _messages.emit(UiText.of(e, R.string.library_error_cannot_open_file))
             } finally {
                 _opening.value = false
             }

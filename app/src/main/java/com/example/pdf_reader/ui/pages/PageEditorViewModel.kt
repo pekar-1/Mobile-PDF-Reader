@@ -1,12 +1,11 @@
 package com.example.pdf_reader.ui.pages
 
-import android.app.Application
 import android.graphics.Bitmap
 import androidx.core.graphics.createBitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
 import com.example.pdf_reader.data.DocumentFiles
@@ -17,6 +16,7 @@ import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.pdfium.PdfRenderCancelToken
 import com.example.pdf_reader.pdfium.PdfRenderResult
 import com.example.pdf_reader.pdfium.SaveFlags
+import com.example.pdf_reader.ui.UiText
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 data class PageEditorUi(
     val ready: Boolean = false,
-    val failed: String? = null,
+    val failed: UiText? = null,
     val pageCount: Int = 0,
     val selected: Set<Int> = emptySet(),
     val thumbs: Map<Int, ImageBitmap> = emptyMap(),
@@ -46,12 +46,11 @@ data class PageEditorUi(
 
 @HiltViewModel(assistedFactory = PageEditorViewModel.Factory::class)
 class PageEditorViewModel @AssistedInject constructor(
-    application: Application,
     @Assisted private val source: Uri,
     @Assisted val displayName: String,
     private val repo: LibraryRepository,
     private val files: DocumentFiles,
-) : AndroidViewModel(application) {
+) : ViewModel() {
     private val closed = AtomicBoolean(false)
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "pdfium-pages").apply { isDaemon = true }
@@ -63,7 +62,7 @@ class PageEditorViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(PageEditorUi())
     val state = _state.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
     val messages = _messages.asSharedFlow()
 
     private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -75,7 +74,7 @@ class PageEditorViewModel @AssistedInject constructor(
                 val count = withContext(dispatcher + NonCancellable) { openDocument() }
                 if (closed.get()) return@launch
                 if (count <= 0) {
-                    _state.value = PageEditorUi(failed = text(R.string.pages_error))
+                    _state.value = PageEditorUi(failed = UiText.Res(R.string.pages_error))
                 } else {
                     _state.value = PageEditorUi(ready = true, pageCount = count)
                 }
@@ -84,7 +83,7 @@ class PageEditorViewModel @AssistedInject constructor(
             } catch (e: Exception) {
                 if (!closed.get()) {
                     _state.value = PageEditorUi(
-                        failed = e.message?.takeIf { it.isNotBlank() } ?: text(R.string.pages_cannot_open),
+                        failed = UiText.of(e, R.string.pages_cannot_open),
                     )
                 }
             }
@@ -136,7 +135,7 @@ class PageEditorViewModel @AssistedInject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _messages.emit(e.message?.takeIf { it.isNotBlank() } ?: text(R.string.pages_error))
+                _messages.emit(UiText.of(e, R.string.pages_error))
             } finally {
                 _state.update { it.copy(busy = false) }
             }
@@ -147,7 +146,7 @@ class PageEditorViewModel @AssistedInject constructor(
         val ui = _state.value
         if (!ui.ready || ui.busy) return
         if (ui.selected.isEmpty()) {
-            viewModelScope.launch { _messages.emit(text(R.string.pages_extract_need)) }
+            viewModelScope.launch { _messages.emit(UiText.Res(R.string.pages_extract_need)) }
             return
         }
         val selected = ui.selected
@@ -173,7 +172,7 @@ class PageEditorViewModel @AssistedInject constructor(
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(busy = false) }
-                _messages.emit(e.message?.takeIf { it.isNotBlank() } ?: text(R.string.pages_error))
+                _messages.emit(UiText.of(e, R.string.pages_error))
             }
         }
     }
@@ -182,7 +181,7 @@ class PageEditorViewModel @AssistedInject constructor(
         val ui = _state.value
         if (!ui.ready || ui.busy) return
         if (output == source) {
-            viewModelScope.launch { _messages.emit(text(R.string.pages_same_file)) }
+            viewModelScope.launch { _messages.emit(UiText.Res(R.string.pages_same_file)) }
             return
         }
         _state.update { it.copy(busy = true) }
@@ -195,12 +194,12 @@ class PageEditorViewModel @AssistedInject constructor(
                 }
                 val stored = repo.rememberPicked(output)
                 repo.updatePageCount(stored.hash, pages)
-                _messages.emit(text(R.string.pages_saved))
+                _messages.emit(UiText.Res(R.string.pages_saved))
                 _saved.emit(Unit)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _messages.emit(e.message?.takeIf { it.isNotBlank() } ?: text(R.string.pages_error))
+                _messages.emit(UiText.of(e, R.string.pages_error))
             } finally {
                 _state.update { it.copy(busy = false) }
             }
@@ -250,8 +249,6 @@ class PageEditorViewModel @AssistedInject constructor(
             }
         }
     }
-
-    private fun text(id: Int): String = getApplication<Application>().getString(id)
 
     @AssistedFactory
     interface Factory {

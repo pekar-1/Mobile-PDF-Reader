@@ -65,7 +65,7 @@ class PageEditorActivity : ComponentActivity() {
 
                 LaunchedEffect(model) {
                     model.messages.collect { message ->
-                        Toast.makeText(this@PageEditorActivity, message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PageEditorActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
                     }
                 }
                 LaunchedEffect(model) {

@@ -102,7 +102,7 @@ class LibraryActivity : ComponentActivity() {
 
                     LaunchedEffect(viewModel) {
                         viewModel.messages.collect { message ->
-                            Toast.makeText(this@LibraryActivity, message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@LibraryActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
                         }
                     }
                     LaunchedEffect(viewModel) {
@@ -112,7 +112,7 @@ class LibraryActivity : ComponentActivity() {
                     }
                     LaunchedEffect(mergeViewModel) {
                         mergeViewModel.messages.collect { message ->
-                            Toast.makeText(this@LibraryActivity, message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@LibraryActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
                         }
                     }
 
