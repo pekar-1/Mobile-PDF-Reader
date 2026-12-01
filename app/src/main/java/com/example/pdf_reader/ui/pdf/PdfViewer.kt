@@ -129,6 +129,8 @@ fun PdfViewer(
     selection: SelectionState? = rememberSelectionState(manager),
     overlays: List<PageOverlay> = emptyList(),
     onTap: () -> Unit = {},
+    // Confirmed single tap on a page. Return true to skip link handling.
+    onPageTap: (pageIndex: Int, nx: Float, ny: Float) -> Boolean = { _, _, _ -> false },
     topInset: Dp = 0.dp,
     isNightMode: Boolean = false,
 ) {
@@ -140,7 +142,7 @@ fun PdfViewer(
     val layer = remember { ViewportRef() }
     val registry = remember { PageRegistry() }
     val pageOverlays = remember(search, selection, overlays) {
-        listOfNotNull(search?.overlay, selection?.overlay) + overlays
+        overlays + listOfNotNull(search?.overlay, selection?.overlay) // Search and selection on top.
     }
 
     val autoScroll: (Offset) -> Unit = remember(state, viewport, mode) {
@@ -208,7 +210,13 @@ fun PdfViewer(
                 TapResolver {}
             }
             hit == null -> TapResolver { isConfirmed -> if (isConfirmed) onTap() }
-            else -> onLinkTap(hit.pageIndex, hit.nx, hit.ny)
+            else -> {
+                val link = onLinkTap(hit.pageIndex, hit.nx, hit.ny)
+                TapResolver { isConfirmed ->
+                    val isHandled = isConfirmed && onPageTap(hit.pageIndex, hit.nx, hit.ny)
+                    link.resolve(isConfirmed && !isHandled)
+                }
+            }
         }
     }
     val currentTap by rememberUpdatedState(onViewerTap) // Gesture must not restart on recomposition.

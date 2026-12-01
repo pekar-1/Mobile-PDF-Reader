@@ -318,6 +318,8 @@ class PdfDocumentManager private constructor(
         pooled.textPage().charIndexAt(x, y, tolerancePt, tolerancePt)?.let { TextPosition(pageIndex, it) }
     }
 
+    suspend fun tableOfContents(): List<TocEntry> = onDocumentThread { document.tableOfContents() }
+
     suspend fun linkAt(pageIndex: Int, nx: Float, ny: Float): PdfLink? = onDocumentThread {
         val pooled = pooled(pageIndex)
         pooled.page.linkAt(nx.toDouble(), ny.toDouble(), pooled.textPage())

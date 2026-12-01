@@ -7,6 +7,7 @@
     <string name="action_add">Add</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_remove">Remove</string>
+    <string name="action_save">Save</string>
 
     <!-- Menu / settings -->
     <string name="menu_open">Menu</string>
@@ -29,7 +30,7 @@
     <string name="library_expand">Expand</string>
     <string name="library_error_cannot_open_file">Cannot open file</string>
     <string name="library_remove_title">Remove from library?</string>
-    <string name="library_remove_body">“%1$s” will be removed from the library. The file on your device is not deleted.</string>
+    <string name="library_remove_body">“%1$s” will be removed from the library. The file on your device is not deleted, but its notes and highlights are.</string>
     <string name="library_file_unavailable">“%1$s” can no longer be opened. It may have been moved or deleted, or access was revoked. Remove it from the library?</string>
     <string name="library_card_remove">Remove from library</string>
     <string name="library_card_edit_pages">Edit pages</string>
@@ -103,4 +104,29 @@
     <string name="search_previous">Previous result</string>
     <string name="search_next">Next result</string>
     <string name="search_no_results">No results</string>
+
+    <!-- Notes and highlights -->
+    <string name="annotations_title">Notes and highlights</string>
+    <string name="annotations_empty">Nothing here yet. Select text to highlight it, or add a note.</string>
+    <string name="annotations_add_note">Add note</string>
+    <string name="annotations_place_hint">Tap where the note should go</string>
+    <string name="annotation_highlight">Highlight</string>
+    <string name="annotation_note">Note</string>
+    <string name="annotation_note_hint">Write a note</string>
+    <string name="annotation_edit">Edit</string>
+    <string name="annotation_color">Color %1$d</string>
+
+    <!-- Table of contents -->
+    <string name="toc_title">Table of contents</string>
+    <string name="toc_empty">This document has no table of contents.</string>
+
+    <!-- Export -->
+    <string name="annotations_export">Export</string>
+    <string name="export_markdown">Markdown (.md)</string>
+    <string name="export_json">JSON (.json)</string>
+    <string name="export_done">Notes exported</string>
+    <string name="export_failed">Export failed</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">Open source licenses</string>
 </resources>

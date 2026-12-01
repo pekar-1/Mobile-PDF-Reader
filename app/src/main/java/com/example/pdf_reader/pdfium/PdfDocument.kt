@@ -6,6 +6,7 @@ import com.example.pdf_reader.pdfium.jni.ImportNative
 import com.example.pdf_reader.pdfium.jni.PageEditNative
 import com.example.pdf_reader.pdfium.jni.PdfiumNative
 import com.example.pdf_reader.pdfium.jni.SaveNative
+import com.example.pdf_reader.pdfium.jni.TocNative
 import java.io.File
 
 // Not thread-safe, use it through PdfDocumentManager. Closing closes all open pages.
@@ -50,6 +51,9 @@ class PdfDocument private constructor(private var handle: Long) : AutoCloseable 
         val added = pageCount - before
         openPages.filter { it.index >= insertIndex }.forEach { it.index += added }
     }
+
+    // Bookmarks (outline) in reading order. Empty when the PDF has none.
+    fun tableOfContents(): List<TocEntry> = TocNative.nativeGetToc(requireHandle()).mapNotNull(TocEntry::parse)
 
     // output must be empty and not the same file we read from.
     fun saveTo(output: ParcelFileDescriptor, flags: Int = SaveFlags.NONE) {

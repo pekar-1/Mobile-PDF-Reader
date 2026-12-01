@@ -14,5 +14,6 @@ bool registerTextSearch(JNIEnv* env);
 bool registerSave(JNIEnv* env);
 bool registerRender(JNIEnv* env);
 bool registerLink(JNIEnv* env);
+bool registerToc(JNIEnv* env);
 
 }  // namespace pdfjni

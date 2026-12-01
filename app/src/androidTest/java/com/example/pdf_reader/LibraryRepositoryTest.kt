@@ -128,4 +128,17 @@ class LibraryRepositoryTest {
         repo.updateLastPage("a", 50)
         assertEquals(4, repo.get("a")!!.lastPageIndex)
     }
+
+    @Test
+    fun shouldKeepOtherDocumentWhenBothUseSameUri() = runBlocking {
+        // Same URI, different content (the file was overwritten) = two rows.
+        repo.rememberDocument("old", "content://same", "Old.pdf")
+        repo.rememberDocument("new", "content://same", "New.pdf")
+
+        repo.removeDocument("new")
+
+        assertNull(repo.get("new"))
+        assertEquals("content://same", repo.get("old")!!.uri)
+        assertEquals(1, db.documentDao().countWithUri("content://same"))
+    }
 }

@@ -26,6 +26,9 @@ interface DocumentDao {
     @Query("DELETE FROM documents WHERE hash = :hash")
     suspend fun deleteDocument(hash: String)
 
+    @Query("SELECT COUNT(*) FROM documents WHERE uri = :uri")
+    suspend fun countWithUri(uri: String): Int
+
     @Query("UPDATE documents SET lastOpenedAt = :now WHERE hash = :hash")
     suspend fun touchOpened(hash: String, now: Long)
 

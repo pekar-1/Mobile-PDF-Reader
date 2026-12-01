@@ -49,6 +49,8 @@ fun ReaderTopBar(
     onToggleSearch: () -> Unit,
     isNightMode: Boolean,
     onNightModeChange: (Boolean) -> Unit,
+    onOpenAnnotations: () -> Unit,
+    onOpenToc: () -> Unit,
     onEditPages: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -104,6 +106,20 @@ fun ReaderTopBar(
                 expanded = isMenuOpen,
                 onDismissRequest = { isMenuOpen = false },
             ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.toc_title)) },
+                    onClick = {
+                        isMenuOpen = false
+                        onOpenToc()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.annotations_title)) },
+                    onClick = {
+                        isMenuOpen = false
+                        onOpenAnnotations()
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.library_card_edit_pages)) },
                     onClick = {

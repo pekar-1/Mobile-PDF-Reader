@@ -16,6 +16,7 @@
     <string name="action_add">Dodaj</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_remove">Usuń</string>
+    <string name="action_save">Zapisz</string>
 
     <!-- Library -->
     <string name="library_search_placeholder">Nazwa lub tag</string>
@@ -29,7 +30,7 @@
     <string name="library_expand">Rozwiń</string>
     <string name="library_error_cannot_open_file">Nie można otworzyć pliku</string>
     <string name="library_remove_title">Usunąć z biblioteki?</string>
-    <string name="library_remove_body">Plik „%1$s” zostanie usunięty z biblioteki, ale pozostanie na urządzeniu.</string>
+    <string name="library_remove_body">Plik „%1$s” zostanie usunięty z biblioteki, ale pozostanie na urządzeniu. Notatki i zaznaczenia tego pliku zostaną usunięte.</string>
     <string name="library_file_unavailable">Nie można już otworzyć „%1$s”. Plik mógł zostać przeniesiony lub usunięty albo cofnięto dostęp. Usunąć go z biblioteki?</string>
     <string name="library_card_remove">Usuń z biblioteki</string>
     <string name="library_card_edit_pages">Edytuj strony</string>
@@ -111,4 +112,29 @@
     <string name="search_previous">Poprzedni wynik</string>
     <string name="search_next">Następny wynik</string>
     <string name="search_no_results">Brak wyników</string>
+
+    <!-- Notes and highlights -->
+    <string name="annotations_title">Notatki i zaznaczenia</string>
+    <string name="annotations_empty">Nic tu jeszcze nie ma. Zaznacz tekst, żeby go wyróżnić, albo dodaj notatkę.</string>
+    <string name="annotations_add_note">Dodaj notatkę</string>
+    <string name="annotations_place_hint">Dotknij miejsca, w którym ma być notatka</string>
+    <string name="annotation_highlight">Zaznaczenie</string>
+    <string name="annotation_note">Notatka</string>
+    <string name="annotation_note_hint">Napisz notatkę</string>
+    <string name="annotation_edit">Edytuj</string>
+    <string name="annotation_color">Kolor %1$d</string>
+
+    <!-- Table of contents -->
+    <string name="toc_title">Spis treści</string>
+    <string name="toc_empty">Ten dokument nie ma spisu treści.</string>
+
+    <!-- Export -->
+    <string name="annotations_export">Eksportuj</string>
+    <string name="export_markdown">Markdown (.md)</string>
+    <string name="export_json">JSON (.json)</string>
+    <string name="export_done">Wyeksportowano notatki</string>
+    <string name="export_failed">Nie udało się wyeksportować</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">Licencje open source</string>
 </resources>
