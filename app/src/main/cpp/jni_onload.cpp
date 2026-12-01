@@ -15,7 +15,8 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* /* reserved */) {
                     pdfjni::registerTextSearch(env) &&
                     pdfjni::registerSave(env) &&
                     pdfjni::registerRender(env) &&
-                    pdfjni::registerLink(env);
+                    pdfjni::registerLink(env) &&
+                    pdfjni::registerToc(env);
 
     return ok ? JNI_VERSION_1_6 : JNI_ERR;
 }

@@ -14,6 +14,10 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +37,8 @@ fun LibrarySidebar(
     onThemeModeChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isLicensesOpen by remember { mutableStateOf(false) }
+    if (isLicensesOpen) LicensesDialog(onDismiss = { isLicensesOpen = false })
     ModalDrawerSheet(
         modifier = modifier,
         drawerShape = RectangleShape,
@@ -92,6 +98,18 @@ fun LibrarySidebar(
                     Text(themeLabel(mode), style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.licenses_title),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { isLicensesOpen = true }
+                    .padding(horizontal = 4.dp, vertical = 12.dp),
+            )
         }
     }
 }

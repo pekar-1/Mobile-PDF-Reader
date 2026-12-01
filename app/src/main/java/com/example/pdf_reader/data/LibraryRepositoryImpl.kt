@@ -101,14 +101,17 @@ class LibraryRepositoryImpl @Inject constructor(
 
     // Only removes it from the library, the PDF file stays.
     override suspend fun removeDocument(hash: String) {
-        val document = db.withTransaction {
-            dao.get(hash).also {
-                dao.deleteDocument(hash)
-                dao.deleteOrphanTags()
-            }
-        } ?: return
+        val (document, isUriStillUsed) = db.withTransaction {
+            val document = dao.get(hash)
+            dao.deleteDocument(hash)
+            dao.deleteOrphanTags()
+            // The file changed under the same URI: the older row still needs the grant.
+            document to (document != null && dao.countWithUri(document.uri) > 0)
+        }
+        if (document == null) return
         withContext(Dispatchers.IO) {
             thumbnails.delete(hash)
+            if (isUriStillUsed) return@withContext
             // Saved copies also hold a write grant.
             val uri = document.uri.toUri()
             val resolver = appContext.contentResolver

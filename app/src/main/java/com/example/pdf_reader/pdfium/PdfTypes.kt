@@ -39,6 +39,20 @@ data class PdfRect(val left: Double, val top: Double, val right: Double, val bot
 
 data class PdfSize(val width: Double, val height: Double)
 
+// pageIndex = -1 when the entry points nowhere (e.g. to a web page). depth 0 = top level.
+data class TocEntry(val title: String, val pageIndex: Int, val depth: Int) {
+    companion object {
+        // Native code returns "depth:page:title". The title itself may contain ':'.
+        internal fun parse(raw: String): TocEntry? {
+            val parts = raw.split(":", limit = 3)
+            if (parts.size != 3) return null
+            val depth = parts[0].toIntOrNull() ?: return null
+            val page = parts[1].toIntOrNull() ?: return null
+            return TocEntry(parts[2].trim(), page, depth)
+        }
+    }
+}
+
 data class PdfSearchMatch(val charIndex: Int, val charCount: Int, val rects: List<PdfRect>)
 
 // 0..1 on both axes, origin top-left. Multiply by page size to get pixels.

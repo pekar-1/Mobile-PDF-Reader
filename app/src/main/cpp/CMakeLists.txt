@@ -19,6 +19,7 @@ add_library(pdf_engine SHARED
     save/save_jni.cpp
     render/render_jni.cpp
     link/link_jni.cpp
+    toc/toc_jni.cpp
 )
 
 target_include_directories(pdf_engine PRIVATE

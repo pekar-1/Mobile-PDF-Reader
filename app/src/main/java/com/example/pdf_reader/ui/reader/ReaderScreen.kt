@@ -1,5 +1,8 @@
 package com.example.pdf_reader.ui.reader
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -33,13 +36,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.db.AnnotationEntity
+import com.example.pdf_reader.data.ExportFormat
 import com.example.pdf_reader.ui.pdf.PdfViewer
 import com.example.pdf_reader.ui.pdf.ReadingMode
 import com.example.pdf_reader.ui.pdf.search.PdfSearchBar
@@ -53,6 +58,7 @@ import com.example.pdf_reader.ui.reader.annotations.NoteDialog
 import com.example.pdf_reader.ui.reader.annotations.PlaceNoteBar
 import com.example.pdf_reader.ui.reader.annotations.annotationOverlay
 import com.example.pdf_reader.ui.reader.annotations.hitTest
+import com.example.pdf_reader.ui.reader.toc.TocSheet
 import com.example.pdf_reader.ui.rememberThemeMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -80,8 +86,20 @@ internal fun ReaderScreen(
     val annotationOverlays = remember(annotations) { listOf(annotationOverlay(annotations)) }
     var isAnnotationsOpen by rememberSaveable { mutableStateOf(false) }
     var isPlacingNote by rememberSaveable { mutableStateOf(false) }
-    var jumpTarget by remember { mutableStateOf<AnnotationEntity?>(null) }
+    var isTocOpen by rememberSaveable { mutableStateOf(false) }
+    var jumpTarget by remember { mutableStateOf<JumpTarget?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { Toast.makeText(context, it.resolve(resources), Toast.LENGTH_SHORT).show() }
+    }
+    // One launcher per format: the "save as" screen takes its file type up front.
+    val exportLaunchers = ExportFormat.entries.associateWith { format ->
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(format.mimeType)) { created ->
+            if (created != null) viewModel.exportAnnotations(created, format, displayName)
+        }
+    }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var readingMode by rememberSaveable { mutableStateOf(ReadingMode.Vertical) }
     var isChromeVisible by rememberSaveable { mutableStateOf(true) }
@@ -136,10 +154,12 @@ internal fun ReaderScreen(
         }
     }
 
-    fun jumpTo(annotation: AnnotationEntity) {
+    // y = 0..1 down the page.
+    fun jumpTo(pageIndex: Int, y: Float) {
         isAnnotationsOpen = false
-        if (readingMode == ReadingMode.SinglePage) viewModel.onPageChanged(annotation.pageIndex)
-        else jumpTarget = annotation
+        isTocOpen = false
+        if (readingMode == ReadingMode.SinglePage) viewModel.onPageChanged(pageIndex)
+        else jumpTarget = JumpTarget(pageIndex, y)
     }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -252,6 +272,7 @@ internal fun ReaderScreen(
                             setThemeMode(if (wantDark) AppSettings.THEME_DARK else AppSettings.THEME_LIGHT)
                         },
                         onOpenAnnotations = { isAnnotationsOpen = true },
+                        onOpenToc = { isTocOpen = true },
                         onEditPages = onEditPages,
                         onBack = onBack,
                         modifier = Modifier
@@ -285,15 +306,22 @@ internal fun ReaderScreen(
     if (isAnnotationsOpen) {
         AnnotationsSheet(
             annotations = annotations,
-            onJump = ::jumpTo,
+            onJump = { jumpTo(it.pageIndex, it.y) },
             onEdit = viewModel::edit,
             onAddNote = {
                 isAnnotationsOpen = false
                 selection?.clear()
                 isPlacingNote = true
             },
+            onExport = { format ->
+                val base = displayName.removeSuffix(".pdf").removeSuffix(".PDF")
+                exportLaunchers.getValue(format).launch("$base - notes.${format.extension}")
+            },
             onDismiss = { isAnnotationsOpen = false },
         )
+    }
+    if (isTocOpen && manager != null) {
+        TocSheet(manager = manager, onJump = { jumpTo(it, 0f) }, onDismiss = { isTocOpen = false })
     }
     editing?.let { annotation ->
         NoteDialog(
@@ -304,6 +332,8 @@ internal fun ReaderScreen(
         )
     }
 }
+
+private data class JumpTarget(val pageIndex: Int, val y: Float)
 
 // Two steps: the page height is known only once the page is laid out.
 private suspend fun LazyListState.scrollToPagePoint(pageIndex: Int, y: Float) {
