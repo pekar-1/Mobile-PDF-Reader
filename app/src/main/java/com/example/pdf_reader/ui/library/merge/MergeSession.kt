@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.merge
 
 enum class MergeStep { Pick, Order }
 

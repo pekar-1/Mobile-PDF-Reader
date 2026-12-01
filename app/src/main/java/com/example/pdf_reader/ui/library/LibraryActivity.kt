@@ -24,6 +24,9 @@ import com.example.pdf_reader.data.ThumbnailStore
 import com.example.pdf_reader.ui.pages.PageEditorActivity
 import com.example.pdf_reader.ui.reader.ReaderActivity
 import com.example.pdf_reader.ui.LocalThumbnailStore
+import com.example.pdf_reader.ui.library.merge.MergeScreen
+import com.example.pdf_reader.ui.library.merge.MergeViewModel
+import com.example.pdf_reader.ui.library.merge.suggestedMergeFileName
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme

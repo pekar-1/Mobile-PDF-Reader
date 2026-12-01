@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.card
 
 import android.content.res.Resources
 import androidx.core.os.ConfigurationCompat

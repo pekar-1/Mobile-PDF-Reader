@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.merge
 
 import android.net.Uri
 import androidx.core.net.toUri

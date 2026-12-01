@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.tags
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb

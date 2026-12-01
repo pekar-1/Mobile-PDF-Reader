@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.merge
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -51,6 +51,11 @@ import com.example.pdf_reader.R
 import com.example.pdf_reader.data.PdfMerger
 import com.example.pdf_reader.ui.theme.SCRIM_ALPHA
 import com.example.pdf_reader.ui.LocalThumbnailStore
+import com.example.pdf_reader.ui.library.card.DocumentThumb
+import com.example.pdf_reader.ui.library.card.pageCountLabel
+import com.example.pdf_reader.ui.library.card.relativeOpenedAt
+import com.example.pdf_reader.ui.library.list.SectionLabel
+import com.example.pdf_reader.ui.library.tags.TagChip
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.data.db.TagEntity
 import java.io.File
@@ -450,15 +455,4 @@ private fun MergeLibraryCard(
             }
         }
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp),
-    )
 }

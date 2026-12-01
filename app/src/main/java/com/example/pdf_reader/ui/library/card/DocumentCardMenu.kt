@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.library
+package com.example.pdf_reader.ui.library.card
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
