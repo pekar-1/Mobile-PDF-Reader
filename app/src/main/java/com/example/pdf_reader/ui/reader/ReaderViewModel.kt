@@ -5,10 +5,15 @@ import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pdf_reader.data.AnnotationRepository
 import com.example.pdf_reader.data.DocumentFiles
 import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.ThumbnailStore
+import com.example.pdf_reader.data.db.AnnotationEntity
+import com.example.pdf_reader.data.db.PageRect
+import com.example.pdf_reader.pdfium.NormRect
 import com.example.pdf_reader.pdfium.PdfDocumentManager
+import com.example.pdf_reader.pdfium.TextPosition
 import com.example.pdf_reader.ui.pdf.search.SearchState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -17,10 +22,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal sealed interface ReaderState {
@@ -37,6 +44,7 @@ internal class ReaderViewModel @AssistedInject constructor(
     private val repository: LibraryRepository,
     private val files: DocumentFiles,
     private val thumbnails: ThumbnailStore,
+    private val annotationRepository: AnnotationRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Loading)
@@ -45,8 +53,70 @@ internal class ReaderViewModel @AssistedInject constructor(
     private val _pageIndex = MutableStateFlow(0)
     val pageIndex: StateFlow<Int> = _pageIndex.asStateFlow()
 
+    val annotations: StateFlow<List<AnnotationEntity>> = annotationRepository.observe(hash)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    // Annotation open in the note dialog. Here, not in the screen, so it survives rotation.
+    private val _editing = MutableStateFlow<AnnotationEntity?>(null)
+    val editing: StateFlow<AnnotationEntity?> = _editing.asStateFlow()
+
     init {
         viewModelScope.launch { open() }
+    }
+
+    fun edit(annotation: AnnotationEntity?) {
+        _editing.value = annotation
+    }
+
+    // Not saved yet. Null when the selection has no rects (e.g. only spaces).
+    fun highlightDraft(
+        start: TextPosition,
+        end: TextPosition,
+        rectsByPage: Map<Int, List<NormRect>>,
+        text: String,
+        colorArgb: Int,
+    ): AnnotationEntity? {
+        val rects = rectsByPage.toSortedMap().flatMap { (page, list) -> list.map { PageRect(page, it) } }
+        val first = rects.firstOrNull() ?: return null
+        return AnnotationEntity(
+            hash = hash,
+            pageIndex = first.pageIndex,
+            x = first.rect.left,
+            y = first.rect.top,
+            rects = rects,
+            startChar = start.charIndex,
+            endPageIndex = end.pageIndex,
+            endChar = end.charIndex,
+            text = text,
+            note = "",
+            colorArgb = colorArgb,
+            createdAt = System.currentTimeMillis(),
+        )
+    }
+
+    fun noteDraft(pageIndex: Int, x: Float, y: Float, colorArgb: Int) = AnnotationEntity(
+        hash = hash,
+        pageIndex = pageIndex,
+        x = x,
+        y = y,
+        rects = emptyList(),
+        startChar = null,
+        endPageIndex = null,
+        endChar = null,
+        text = "",
+        note = "",
+        colorArgb = colorArgb,
+        createdAt = System.currentTimeMillis(),
+    )
+
+    fun saveAnnotation(annotation: AnnotationEntity) {
+        annotationRepository.save(annotation)
+        _editing.value = null
+    }
+
+    fun deleteAnnotation(annotation: AnnotationEntity) {
+        annotationRepository.delete(annotation.id)
+        _editing.value = null
     }
 
     fun onPageChanged(page: Int) {
@@ -112,5 +182,6 @@ internal class ReaderViewModel @AssistedInject constructor(
     private companion object {
         const val TAG = "ReaderViewModel"
         const val SAVE_DEBOUNCE_MS = 400L
+        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

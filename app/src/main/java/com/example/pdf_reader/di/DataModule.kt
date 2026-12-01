@@ -1,6 +1,8 @@
 package com.example.pdf_reader.di
 
 import android.content.Context
+import com.example.pdf_reader.data.AnnotationRepository
+import com.example.pdf_reader.data.AnnotationRepositoryImpl
 import com.example.pdf_reader.data.ContentDocumentFiles
 import com.example.pdf_reader.data.DocumentFiles
 import com.example.pdf_reader.data.FileThumbnailStore
@@ -22,6 +24,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun libraryRepository(impl: LibraryRepositoryImpl): LibraryRepository
+
+    @Binds
+    @Singleton
+    abstract fun annotationRepository(impl: AnnotationRepositoryImpl): AnnotationRepository
 
     @Binds
     @Singleton

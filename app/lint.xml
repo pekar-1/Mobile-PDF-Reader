@@ -4,4 +4,6 @@
     <issue id="GradleDependency">
         <ignore regexp="compose-bom" />
     </issue>
+    <!-- Team uses Android Studio Rabbit 1, which supports AGP up to 9.4. -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
 </lint>

@@ -16,6 +16,7 @@
     <string name="action_add">Dodaj</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_remove">Usuń</string>
+    <string name="action_save">Zapisz</string>
 
     <!-- Library -->
     <string name="library_search_placeholder">Nazwa lub tag</string>
@@ -111,4 +112,15 @@
     <string name="search_previous">Poprzedni wynik</string>
     <string name="search_next">Następny wynik</string>
     <string name="search_no_results">Brak wyników</string>
+
+    <!-- Notes and highlights -->
+    <string name="annotations_title">Notatki i zaznaczenia</string>
+    <string name="annotations_empty">Nic tu jeszcze nie ma. Zaznacz tekst, żeby go wyróżnić, albo dodaj notatkę.</string>
+    <string name="annotations_add_note">Dodaj notatkę</string>
+    <string name="annotations_place_hint">Dotknij miejsca, w którym ma być notatka</string>
+    <string name="annotation_highlight">Zaznaczenie</string>
+    <string name="annotation_note">Notatka</string>
+    <string name="annotation_note_hint">Napisz notatkę</string>
+    <string name="annotation_edit">Edytuj</string>
+    <string name="annotation_color">Kolor %1$d</string>
 </resources>

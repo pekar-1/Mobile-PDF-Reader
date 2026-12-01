@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -37,14 +39,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.pdf_reader.R
+import com.example.pdf_reader.data.db.AnnotationEntity
 import com.example.pdf_reader.ui.pdf.PdfViewer
 import com.example.pdf_reader.ui.pdf.ReadingMode
 import com.example.pdf_reader.ui.pdf.search.PdfSearchBar
+import com.example.pdf_reader.ui.pdf.selection.rememberSelectionState
 import com.example.pdf_reader.data.AppSettings
 import com.example.pdf_reader.ui.isDarkTheme
+import com.example.pdf_reader.ui.reader.annotations.AnnotationColors
+import com.example.pdf_reader.ui.reader.annotations.AnnotationsSheet
+import com.example.pdf_reader.ui.reader.annotations.HighlightBar
+import com.example.pdf_reader.ui.reader.annotations.NoteDialog
+import com.example.pdf_reader.ui.reader.annotations.PlaceNoteBar
+import com.example.pdf_reader.ui.reader.annotations.annotationOverlay
+import com.example.pdf_reader.ui.reader.annotations.hitTest
 import com.example.pdf_reader.ui.rememberThemeMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ReaderScreen(
@@ -60,6 +73,15 @@ internal fun ReaderScreen(
     val open = state as? ReaderState.Open
     val manager = open?.manager
     val search = open?.search
+    // Here, not inside PdfViewer, so the highlight bar can read it.
+    val selection = manager?.let { rememberSelectionState(it) }
+    val annotations by viewModel.annotations.collectAsState()
+    val editing by viewModel.editing.collectAsState()
+    val annotationOverlays = remember(annotations) { listOf(annotationOverlay(annotations)) }
+    var isAnnotationsOpen by rememberSaveable { mutableStateOf(false) }
+    var isPlacingNote by rememberSaveable { mutableStateOf(false) }
+    var jumpTarget by remember { mutableStateOf<AnnotationEntity?>(null) }
+    val scope = rememberCoroutineScope()
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var readingMode by rememberSaveable { mutableStateOf(ReadingMode.Vertical) }
     var isChromeVisible by rememberSaveable { mutableStateOf(true) }
@@ -78,6 +100,46 @@ internal fun ReaderScreen(
     fun toggleChrome() {
         if (isSearchOpen) return
         isChromeVisible = !isChromeVisible
+    }
+
+    // Placing a new note, or opening the note under the finger.
+    val onPageTap: (Int, Float, Float) -> Boolean = { page, nx, ny ->
+        if (isPlacingNote) {
+            isPlacingNote = false
+            viewModel.edit(viewModel.noteDraft(page, nx, ny, AnnotationColors.default))
+            true
+        } else {
+            val size = manager?.pageSizes?.value?.getOrNull(page)
+            val aspect = size?.let { (it.height / it.width).toFloat() } ?: 1f
+            val hit = annotations.hitTest(page, nx, ny, aspect)
+            hit?.let(viewModel::edit)
+            hit != null
+        }
+    }
+
+    fun highlightSelection(colorArgb: Int, withNote: Boolean) {
+        val current = selection ?: return
+        val start = current.start ?: return
+        val end = current.end ?: return
+        val rects = current.rectsByPage
+        scope.launch {
+            val text = try {
+                current.text()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return@launch // Document closed meanwhile.
+            }
+            val draft = viewModel.highlightDraft(start, end, rects, text, colorArgb) ?: return@launch
+            if (withNote) viewModel.edit(draft) else viewModel.saveAnnotation(draft)
+            current.clear()
+        }
+    }
+
+    fun jumpTo(annotation: AnnotationEntity) {
+        isAnnotationsOpen = false
+        if (readingMode == ReadingMode.SinglePage) viewModel.onPageChanged(annotation.pageIndex)
+        else jumpTarget = annotation
     }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -99,7 +161,10 @@ internal fun ReaderScreen(
                         pageIndex = pageIndex,
                         onPageIndexChange = goToPage,
                         search = search,
+                        selection = selection,
+                        overlays = annotationOverlays,
                         onTap = { toggleChrome() },
+                        onPageTap = onPageTap,
                         topInset = topInset,
                         isNightMode = isNightMode,
                     )
@@ -124,10 +189,18 @@ internal fun ReaderScreen(
                             pageIndex = pageIndex,
                             onPageIndexChange = goToPage,
                             search = search,
+                            selection = selection,
+                            overlays = annotationOverlays,
                             onTap = { toggleChrome() },
+                            onPageTap = onPageTap,
                             topInset = topInset,
                             isNightMode = isNightMode,
                         )
+                        LaunchedEffect(listState, jumpTarget) {
+                            val target = jumpTarget ?: return@LaunchedEffect
+                            listState.scrollToPagePoint(target.pageIndex, target.y)
+                            jumpTarget = null
+                        }
                         LaunchedEffect(listState) {
                             snapshotFlow { listState.layoutInfo.viewportEndOffset > 0 }
                                 .first { it }
@@ -178,6 +251,7 @@ internal fun ReaderScreen(
                         onNightModeChange = { wantDark ->
                             setThemeMode(if (wantDark) AppSettings.THEME_DARK else AppSettings.THEME_LIGHT)
                         },
+                        onOpenAnnotations = { isAnnotationsOpen = true },
                         onEditPages = onEditPages,
                         onBack = onBack,
                         modifier = Modifier
@@ -196,8 +270,51 @@ internal fun ReaderScreen(
                 }
             }
         }
+
+        if (isPlacingNote) {
+            PlaceNoteBar(onCancel = { isPlacingNote = false }, modifier = Modifier.align(Alignment.BottomCenter))
+        } else if (selection != null && selection.hasSelection && !selection.isDragging) {
+            HighlightBar(
+                onHighlight = { highlightSelection(it, withNote = false) },
+                onNote = { highlightSelection(AnnotationColors.default, withNote = true) },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+
+    if (isAnnotationsOpen) {
+        AnnotationsSheet(
+            annotations = annotations,
+            onJump = ::jumpTo,
+            onEdit = viewModel::edit,
+            onAddNote = {
+                isAnnotationsOpen = false
+                selection?.clear()
+                isPlacingNote = true
+            },
+            onDismiss = { isAnnotationsOpen = false },
+        )
+    }
+    editing?.let { annotation ->
+        NoteDialog(
+            annotation = annotation,
+            onSave = viewModel::saveAnnotation,
+            onDelete = { viewModel.deleteAnnotation(annotation) },
+            onDismiss = { viewModel.edit(null) },
+        )
     }
 }
+
+// Two steps: the page height is known only once the page is laid out.
+private suspend fun LazyListState.scrollToPagePoint(pageIndex: Int, y: Float) {
+    scrollToItem(pageIndex)
+    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == pageIndex } ?: return
+    val offset = (y * item.size - layoutInfo.viewportSize.height * JUMP_FOCUS).toInt()
+    if (offset > 0) scrollToItem(pageIndex, offset)
+}
+
+// Jump target lands this far down the screen, not under the top bar.
+private const val JUMP_FOCUS = 0.3f
 
 private const val CHROME_ENTER_MILLIS = 90
 private const val CHROME_EXIT_MILLIS = 70

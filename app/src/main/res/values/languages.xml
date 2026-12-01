@@ -7,6 +7,7 @@
     <string name="action_add">Add</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_remove">Remove</string>
+    <string name="action_save">Save</string>
 
     <!-- Menu / settings -->
     <string name="menu_open">Menu</string>
@@ -103,4 +104,15 @@
     <string name="search_previous">Previous result</string>
     <string name="search_next">Next result</string>
     <string name="search_no_results">No results</string>
+
+    <!-- Notes and highlights -->
+    <string name="annotations_title">Notes and highlights</string>
+    <string name="annotations_empty">Nothing here yet. Select text to highlight it, or add a note.</string>
+    <string name="annotations_add_note">Add note</string>
+    <string name="annotations_place_hint">Tap where the note should go</string>
+    <string name="annotation_highlight">Highlight</string>
+    <string name="annotation_note">Note</string>
+    <string name="annotation_note_hint">Write a note</string>
+    <string name="annotation_edit">Edit</string>
+    <string name="annotation_color">Color %1$d</string>
 </resources>
