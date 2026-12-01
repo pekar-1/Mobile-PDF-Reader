@@ -33,23 +33,7 @@
     <string name="library_file_unavailable">Nie można już otworzyć „%1$s”. Plik mógł zostać przeniesiony lub usunięty albo cofnięto dostęp. Usunąć go z biblioteki?</string>
     <string name="library_card_remove">Usuń z biblioteki</string>
     <string name="library_card_edit_pages">Edytuj strony</string>
-    <string name="library_card_merge">Połącz z innymi</string>
-    <string name="merge_title">Połącz PDFy</string>
-    <string name="merge_order_title">Kolejność</string>
-    <string name="merge_pick_hint">Dotknij innych dokumentów, aby je dodać.</string>
-    <string name="merge_add_file">Wybierz inny</string>
-    <string name="merge_combine">Połącz (%1$d)</string>
-    <string name="merge_order_hint">Dokumenty zostaną połączone w tej kolejności. Oryginały bez zmian.</string>
-    <string name="merge_move_up">Przesuń w górę</string>
-    <string name="merge_move_down">Przesuń w dół</string>
-    <string name="merge_save_copy">Zapisz kopię</string>
-    <string name="merge_saved">Zapisano kopię</string>
-    <string name="merge_error">Nie udało połączyć się plików</string>
-    <string name="merge_error_read">Nie można odczytać „%1$s”</string>
-    <string name="merge_same_file">Wybierz nowy plik. Oryginały zostają bez zmian.</string>
-    <string name="merge_extras">Dodane z pliku</string>
-    <string name="merge_empty_result">Te pliki nie mają stron do skopiowania</string>
-    <string name="pages_hint">Dotknij stron, żeby je zaznaczyć. Obrót działa na zaznaczenie, a bez zaznaczenia na wszystkie strony. Strzałki przesuwają zaznaczone strony, Wytnij zostawia tylko je.</string>
+    <string name="pages_hint">Dotknij stron, żeby je zaznaczyć. Obrót działa na zaznaczenie, a bez zaznaczenia na wszystkie strony. Strzałki przesuwają zaznaczone strony, Dołącz PDF wstawia strony za nimi.</string>
     <string name="pages_rotate">Obróć o 90°</string>
     <string name="pages_extract">Wytnij (%1$d)</string>
     <string name="pages_extract_need">Zaznacz strony do wycięcia</string>
@@ -64,6 +48,15 @@
     <string name="pages_discard_title">Odrzucić zmiany?</string>
     <string name="pages_discard_body">Zmiany nie są zapisane. Zapisz kopię, żeby je zachować.</string>
     <string name="pages_discard">Odrzuć</string>
+    <string name="editor_title">Edytuj PDF</string>
+    <string name="pages_append">Dołącz PDF</string>
+    <string name="pages_append_file">Z pliku…</string>
+    <string name="pages_append_library">Z biblioteki</string>
+    <string name="pages_appended">Już dodany</string>
+    <string name="pages_append_read">Nie można odczytać „%1$s”</string>
+    <string name="pages_password">Ten PDF jest chroniony hasłem</string>
+    <string name="pages_save_failed">Nie udało się zapisać pliku</string>
+    <string name="pages_save_copy">Zapisz kopię</string>
     <string name="reader_more">Więcej</string>
 
     <!-- New tag dialog -->

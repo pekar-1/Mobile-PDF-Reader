@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,7 +35,6 @@ fun DocumentCardMenu(
     onDismiss: () -> Unit,
     onRemove: () -> Unit,
     onEditPages: () -> Unit,
-    onMergeWith: () -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -63,13 +61,8 @@ fun DocumentCardMenu(
             )
             CardMenuRow(
                 icon = Icons.Outlined.Edit,
-                label = stringResource(R.string.library_card_edit_pages),
+                label = stringResource(R.string.editor_title),
                 onClick = onEditPages,
-            )
-            CardMenuRow(
-                icon = Icons.AutoMirrored.Outlined.CallMerge,
-                label = stringResource(R.string.library_card_merge),
-                onClick = onMergeWith,
             )
         }
     }

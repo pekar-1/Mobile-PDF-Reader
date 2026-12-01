@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.pages
+package com.example.pdf_reader.ui.editor
 
 import android.content.Context
 import android.content.Intent
@@ -12,19 +12,26 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pdf_reader.data.AppLanguage
+import com.example.pdf_reader.data.ThumbnailStore
+import com.example.pdf_reader.ui.LocalThumbnailStore
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.withCreationCallback
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class PageEditorActivity : ComponentActivity() {
+class PdfEditorActivity : ComponentActivity() {
+    @Inject
+    lateinit var thumbnails: ThumbnailStore
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -37,9 +44,9 @@ class PageEditorActivity : ComponentActivity() {
             finish()
             return
         }
-        val model: PageEditorViewModel by viewModels(
+        val model: PdfEditorViewModel by viewModels(
             extrasProducer = {
-                defaultViewModelCreationExtras.withCreationCallback<PageEditorViewModel.Factory> {
+                defaultViewModelCreationExtras.withCreationCallback<PdfEditorViewModel.Factory> {
                     it.create(uri, displayName)
                 }
             },
@@ -50,6 +57,16 @@ class PageEditorActivity : ComponentActivity() {
             val (themeMode, _) = rememberThemeMode()
             Pdf_ReaderTheme(darkTheme = isDarkTheme(themeMode)) {
                 val state by model.state.collectAsStateWithLifecycle()
+                val library by model.library.collectAsStateWithLifecycle()
+                val appendFile = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument(),
+                ) { picked ->
+                    if (picked == null) return@rememberLauncherForActivityResult
+                    runCatching {
+                        contentResolver.takePersistableUriPermission(picked, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    model.appendFromFile(picked)
+                }
                 val save = rememberLauncherForActivityResult(
                     ActivityResultContracts.CreateDocument("application/pdf"),
                 ) { created ->
@@ -65,26 +82,31 @@ class PageEditorActivity : ComponentActivity() {
 
                 LaunchedEffect(model) {
                     model.messages.collect { message ->
-                        Toast.makeText(this@PageEditorActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PdfEditorActivity, message.resolve(resources), Toast.LENGTH_SHORT).show()
                     }
                 }
                 LaunchedEffect(model) {
                     model.saved.collect { finish() }
                 }
 
-                PageEditorScreen(
-                    displayName = displayName,
-                    state = state,
-                    onBack = ::finish,
-                    onToggle = model::toggle,
-                    onRotate = model::rotate,
-                    onExtract = model::extract,
-                    onDelete = model::deleteSelected,
-                    onMove = model::moveSelected,
-                    onSave = { save.launch(suggestedEditedFileName(displayName)) },
-                    onThumb = model::ensureThumb,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                CompositionLocalProvider(LocalThumbnailStore provides thumbnails) {
+                    PdfEditorScreen(
+                        displayName = displayName,
+                        state = state,
+                        onBack = ::finish,
+                        onToggle = model::toggle,
+                        onRotate = model::rotate,
+                        onExtract = model::extract,
+                        onDelete = model::deleteSelected,
+                        onMove = model::moveSelected,
+                        onSave = { save.launch(suggestedEditedFileName(displayName)) },
+                        onThumb = model::ensureThumb,
+                        library = library,
+                        onAppendDocument = model::appendFromLibrary,
+                        onAppendFile = { appendFile.launch(arrayOf("application/pdf")) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }
@@ -93,7 +115,7 @@ class PageEditorActivity : ComponentActivity() {
         private const val EXTRA_DISPLAY_NAME = "display_name"
 
         fun intent(context: Context, uri: Uri, displayName: String): Intent {
-            return Intent(context, PageEditorActivity::class.java).apply {
+            return Intent(context, PdfEditorActivity::class.java).apply {
                 data = uri
                 putExtra(EXTRA_DISPLAY_NAME, displayName)
             }

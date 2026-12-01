@@ -33,23 +33,7 @@
     <string name="library_file_unavailable">“%1$s” can no longer be opened. It may have been moved or deleted, or access was revoked. Remove it from the library?</string>
     <string name="library_card_remove">Remove from library</string>
     <string name="library_card_edit_pages">Edit pages</string>
-    <string name="library_card_merge">Merge with others</string>
-    <string name="merge_title">Merge PDFs</string>
-    <string name="merge_order_title">Order</string>
-    <string name="merge_pick_hint">Tap other documents to add them.</string>
-    <string name="merge_add_file">Choose another</string>
-    <string name="merge_combine">Merge (%1$d)</string>
-    <string name="merge_order_hint">Documents will be merged in this order. Originals stay unchanged.</string>
-    <string name="merge_move_up">Move up</string>
-    <string name="merge_move_down">Move down</string>
-    <string name="merge_save_copy">Save a copy</string>
-    <string name="merge_saved">Saved a copy</string>
-    <string name="merge_error">Could not merge the files</string>
-    <string name="merge_error_read">Cannot read “%1$s”</string>
-    <string name="merge_same_file">Pick a new file. The originals stay unchanged.</string>
-    <string name="merge_extras">Added from file</string>
-    <string name="merge_empty_result">These files have no pages to copy</string>
-    <string name="pages_hint">Tap pages to select them. Rotate uses the selection, or every page when nothing is selected. Arrows move the selected pages, Extract keeps only them.</string>
+    <string name="pages_hint">Tap pages to select them. Rotate uses the selection, or every page when nothing is selected. Arrows move the selected pages, Add PDF inserts pages after them.</string>
     <string name="pages_rotate">Rotate 90°</string>
     <string name="pages_extract">Extract (%1$d)</string>
     <string name="pages_extract_need">Select the pages to extract</string>
@@ -64,6 +48,15 @@
     <string name="pages_discard_title">Discard changes?</string>
     <string name="pages_discard_body">Your edits are not saved. Save a copy to keep them.</string>
     <string name="pages_discard">Discard</string>
+    <string name="editor_title">Edit PDF</string>
+    <string name="pages_append">Add PDF</string>
+    <string name="pages_append_file">From a file…</string>
+    <string name="pages_append_library">From the library</string>
+    <string name="pages_appended">Already added</string>
+    <string name="pages_append_read">Cannot read “%1$s”</string>
+    <string name="pages_password">This PDF is password protected</string>
+    <string name="pages_save_failed">Could not write the file</string>
+    <string name="pages_save_copy">Save a copy</string>
     <string name="reader_more">More</string>
 
     <!-- New tag dialog -->

@@ -1,4 +1,4 @@
-package com.example.pdf_reader.ui.pages
+package com.example.pdf_reader.ui.editor
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,15 +57,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.pdf_reader.R
+import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.ui.theme.SCRIM_ALPHA
 import com.example.pdf_reader.ui.asString
 
 private val CellShape = RoundedCornerShape(12.dp)
 
 @Composable
-fun PageEditorScreen(
+fun PdfEditorScreen(
     displayName: String,
-    state: PageEditorUi,
+    state: PdfEditorUi,
     onBack: () -> Unit,
     onToggle: (Int) -> Unit,
     onRotate: () -> Unit,
@@ -72,10 +74,14 @@ fun PageEditorScreen(
     onDelete: () -> Unit,
     onMove: (Int) -> Unit,
     onSave: () -> Unit,
+    library: List<DocumentWithTags>,
+    onAppendDocument: (DocumentWithTags) -> Unit,
+    onAppendFile: () -> Unit,
     onThumb: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isDiscardAsked by remember { mutableStateOf(false) }
+    var isAppendOpen by remember { mutableStateOf(false) }
     val requestBack = { if (state.isDirty) isDiscardAsked = true else onBack() }
     BackHandler(enabled = !state.isBusy, onBack = requestBack)
     val failed = state.failed
@@ -98,7 +104,7 @@ fun PageEditorScreen(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(R.string.library_card_edit_pages),
+                        stringResource(R.string.editor_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -218,12 +224,22 @@ fun PageEditorScreen(
                                 )
                             }
                         }
-                        Button(
-                            onClick = onSave,
-                            enabled = !state.isBusy,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.merge_save_copy))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = { isAppendOpen = true },
+                                enabled = !state.isBusy,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.AutoMirrored.Outlined.NoteAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(stringResource(R.string.pages_append), modifier = Modifier.padding(start = 8.dp))
+                            }
+                            Button(
+                                onClick = onSave,
+                                enabled = !state.isBusy,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.pages_save_copy))
+                            }
                         }
                     }
                 }
@@ -239,6 +255,22 @@ fun PageEditorScreen(
             ) {
                 CircularProgressIndicator()
             }
+        }
+
+        if (isAppendOpen) {
+            AppendSheet(
+                library = library,
+                appended = state.appended,
+                onPickDocument = {
+                    isAppendOpen = false
+                    onAppendDocument(it)
+                },
+                onPickFile = {
+                    isAppendOpen = false
+                    onAppendFile()
+                },
+                onDismiss = { isAppendOpen = false },
+            )
         }
 
         if (isDiscardAsked) {

@@ -109,12 +109,11 @@ class LibraryRepositoryImpl @Inject constructor(
         } ?: return
         withContext(Dispatchers.IO) {
             thumbnails.delete(hash)
-            runCatching {
-                appContext.contentResolver.releasePersistableUriPermission(
-                    document.uri.toUri(),
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
-            }
+            // Saved copies also hold a write grant.
+            val uri = document.uri.toUri()
+            val resolver = appContext.contentResolver
+            runCatching { resolver.releasePersistableUriPermission(uri, READ_WRITE) }
+                .onFailure { runCatching { resolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
         }
     }
 
@@ -159,5 +158,9 @@ class LibraryRepositoryImpl @Inject constructor(
             }
         }
         return uri.lastPathSegment?.substringAfterLast('/') ?: "PDF"
+    }
+
+    private companion object {
+        const val READ_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
 }

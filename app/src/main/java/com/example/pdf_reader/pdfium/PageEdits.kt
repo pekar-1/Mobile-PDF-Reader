@@ -47,4 +47,11 @@ object PageEdits {
         require(order.sorted() == (0 until document.pageCount).toList()) { "Order must list every page once" }
         document.movePages(order.toIntArray(), 0)
     }
+
+    // Copies every page of [source] in at insertAt. [source] can be closed afterwards.
+    fun append(document: PdfDocument, source: PdfDocument, insertAt: Int): Int {
+        val before = document.pageCount
+        document.importPages(source, null, insertAt)
+        return document.pageCount - before
+    }
 }

@@ -57,7 +57,6 @@ fun LibraryScreen(
     onConfirmRemove: () -> Unit,
     onDismissRemove: () -> Unit,
     onEditPages: (DocumentWithTags) -> Unit,
-    onMergeWith: (DocumentWithTags) -> Unit,
     language: String,
     onLanguageChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -172,10 +171,6 @@ fun LibraryScreen(
             onEditPages = {
                 cardMenu = null
                 onEditPages(menuItem)
-            },
-            onMergeWith = {
-                cardMenu = null
-                onMergeWith(menuItem)
             },
         )
     }

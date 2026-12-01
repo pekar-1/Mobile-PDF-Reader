@@ -35,9 +35,9 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.pages.PageEditorActivity"
+            android:name=".ui.editor.PdfEditorActivity"
             android:exported="false"
-            android:label="@string/library_card_edit_pages"
+            android:label="@string/editor_title"
             android:theme="@style/Theme.Pdf_Reader" />
         <activity
             android:name=".ui.reader.ReaderActivity"

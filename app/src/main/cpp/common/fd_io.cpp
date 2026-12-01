@@ -63,8 +63,8 @@ int FdFileWrite::writeBlock(FPDF_FILEWRITE* self, const void* data,
     unsigned long done = 0;
     while (done < size) {
         const ssize_t written = write(writer->fd, bytes + done, size - done);
-        if (written < 0) {
-            if (errno == EINTR) continue;
+        if (written < 0 && errno == EINTR) continue;
+        if (written <= 0) {  // 0 would loop forever.
             writer->failed = true;
             return 0;
         }

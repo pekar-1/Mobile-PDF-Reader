@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import com.example.pdf_reader.data.AppLanguage
 import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.library.OpenDocument
-import com.example.pdf_reader.ui.pages.PageEditorActivity
+import com.example.pdf_reader.ui.editor.PdfEditorActivity
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -60,7 +60,7 @@ class ReaderActivity : ComponentActivity() {
                         onBack = ::finish,
                         onEditPages = {
                             startActivity(
-                                PageEditorActivity.intent(
+                                PdfEditorActivity.intent(
                                     this@ReaderActivity,
                                     uri,
                                     displayName.ifBlank { "PDF" },
