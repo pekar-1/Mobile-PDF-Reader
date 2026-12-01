@@ -3,6 +3,7 @@ package com.example.pdf_reader.data
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
+import androidx.core.content.edit
 import java.util.Locale
 
 // Every activity must call wrap() in attachBaseContext.
@@ -19,7 +20,7 @@ object AppLanguage {
 
     fun set(activity: Activity, tag: String) {
         if (tag == get(activity)) return
-        activity.getSharedPreferences(AppSettings.PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tag).apply()
+        activity.getSharedPreferences(AppSettings.PREFS, Context.MODE_PRIVATE).edit { putString(KEY, tag) }
         activity.recreate()
     }
 

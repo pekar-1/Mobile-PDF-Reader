@@ -2,6 +2,7 @@ package com.example.pdf_reader.ui.pages
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -238,7 +239,7 @@ class PageEditorViewModel(
         if (index !in 0 until doc.pageCount) return null
         return doc.openPage(index).use { page ->
             val (width, height) = PdfDocumentManager.bitmapSize(THUMB_WIDTH, page.size)
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(width, height)
             val token = PdfRenderCancelToken()
             try {
                 when (page.renderInto(bitmap, token)) {

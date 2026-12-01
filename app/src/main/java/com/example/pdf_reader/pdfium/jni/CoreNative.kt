@@ -2,7 +2,6 @@ package com.example.pdf_reader.pdfium.jni
 
 internal object CoreNative {
     @JvmStatic external fun nativeInitLibrary()
-    @JvmStatic external fun nativeDestroyLibrary()
 
     @JvmStatic external fun nativeOpenDocument(fd: Int, password: String?): Long
     @JvmStatic external fun nativeCreateNewDocument(): Long

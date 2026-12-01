@@ -9,7 +9,6 @@ internal object RenderNative {
     const val RESULT_FAILED = 2
 
     const val FLAG_ANNOT = 0x01
-    const val FLAG_LCD_TEXT = 0x02
 
     @JvmStatic external fun nativeCreateCancelToken(): Long
 

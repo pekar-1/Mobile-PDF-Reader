@@ -34,11 +34,6 @@ android {
             version = "3.22.1"
         }
     }
-    sourceSets {
-        getByName("main") {
-            jniLibs.srcDir("src/main/jniLibs")
-        }
-    }
 
     buildTypes {
         release {
@@ -54,6 +49,12 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // The in-app language switch needs every language in the APK.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 }
 

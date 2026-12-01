@@ -1,6 +1,7 @@
 package com.example.pdf_reader.data
 
 import android.content.Context
+import androidx.core.content.edit
 
 object AppSettings {
     const val PREFS = "settings"
@@ -15,12 +16,11 @@ object AppSettings {
     fun themeMode(context: Context): String {
         val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_THEME, THEME_SYSTEM)
-        return if (stored in themes) stored!! else THEME_SYSTEM
+        return stored?.takeIf { it in themes } ?: THEME_SYSTEM
     }
 
     fun setThemeMode(context: Context, mode: String) {
         val value = if (mode in themes) mode else THEME_SYSTEM
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_THEME, value)
-            .apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(KEY_THEME, value) }
     }
 }

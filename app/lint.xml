@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- compose-bom 2026.11+ needs compileSdk 37.1. -->
+    <issue id="GradleDependency">
+        <ignore regexp="compose-bom" />
+    </issue>
+</lint>

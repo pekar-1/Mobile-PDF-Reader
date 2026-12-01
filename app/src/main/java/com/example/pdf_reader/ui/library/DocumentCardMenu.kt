@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CallMerge
+import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +67,7 @@ fun DocumentCardMenu(
                 onClick = onEditPages,
             )
             CardMenuRow(
-                icon = Icons.Outlined.CallMerge,
+                icon = Icons.AutoMirrored.Outlined.CallMerge,
                 label = stringResource(R.string.library_card_merge),
                 onClick = onMergeWith,
             )

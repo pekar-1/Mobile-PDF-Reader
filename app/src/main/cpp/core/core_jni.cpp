@@ -29,11 +29,6 @@ void initLibrary(JNIEnv*, jclass) {
     FPDF_InitLibraryWithConfig(&config);
 }
 
-void destroyLibrary(JNIEnv*, jclass) {
-    PDFIUM_LOCK();
-    FPDF_DestroyLibrary();
-}
-
 jlong openDocument(JNIEnv* env, jclass, jint fd, jstring password) {
     std::string passwordUtf8;
     if (password != nullptr && !toUtf8(env, password, passwordUtf8)) return 0;
@@ -210,7 +205,6 @@ jint getLastError(JNIEnv*, jclass) {
 
 const JNINativeMethod kMethods[] = {
     {"nativeInitLibrary", "()V", reinterpret_cast<void*>(initLibrary)},
-    {"nativeDestroyLibrary", "()V", reinterpret_cast<void*>(destroyLibrary)},
     {"nativeOpenDocument", "(ILjava/lang/String;)J",
      reinterpret_cast<void*>(openDocument)},
     {"nativeCreateNewDocument", "()J", reinterpret_cast<void*>(createNewDocument)},

@@ -2,6 +2,7 @@ package com.example.pdf_reader.pdfium
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
@@ -147,7 +148,7 @@ class PdfDocumentManager private constructor(
                         val size = _pageSizes.value.getOrNull(index)
                             ?: throw IllegalArgumentException("Page index $index out of range")
                         val pageHeightPx = (pageWidthPx * size.height / size.width).roundToInt()
-                        val bitmap = Bitmap.createBitmap(region.width(), region.height(), Bitmap.Config.ARGB_8888)
+                        val bitmap = createBitmap(region.width(), region.height())
                         when (
                             pooledPage(index).renderRegionInto(
                                 bitmap, pageWidthPx, pageHeightPx, region.left, region.top, token,
@@ -285,7 +286,7 @@ class PdfDocumentManager private constructor(
         val pageSize = _pageSizes.value.getOrNull(key.pageIndex)
             ?: throw IllegalArgumentException("Page index ${key.pageIndex} out of range")
         val (width, height) = bitmapSize(key.widthPx, pageSize)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height)
 
         return when (pooledPage(key.pageIndex).renderInto(bitmap, entry.token)) {
             PdfRenderResult.DONE -> {

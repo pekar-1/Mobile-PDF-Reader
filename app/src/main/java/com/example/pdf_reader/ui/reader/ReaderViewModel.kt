@@ -17,6 +17,7 @@ import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.ui.pdf.search.SearchState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,6 +56,7 @@ internal class ReaderViewModel(
         _pageIndex.value = page
     }
 
+    @OptIn(FlowPreview::class)
     private suspend fun open() {
         val manager = try {
             PdfDocumentManager.open(getApplication(), uri)
