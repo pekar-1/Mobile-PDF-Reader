@@ -54,7 +54,7 @@ class LibraryRepositoryImpl @Inject constructor(
                     lastPageIndex = 0,
                     pageCount = 0,
                     thumbnailUpdatedAt = null,
-                    pinned = false,
+                    isPinned = false,
                 ).also { dao.insert(it) }
             } else {
                 existing.copy(uri = uri, displayName = name, lastOpenedAt = now)
@@ -79,7 +79,7 @@ class LibraryRepositoryImpl @Inject constructor(
         dao.updatePageCount(hash, pageCount)
     }
 
-    override suspend fun setPinned(hash: String, pinned: Boolean) = dao.setPinned(hash, pinned)
+    override suspend fun setPinned(hash: String, isPinned: Boolean) = dao.setPinned(hash, isPinned)
 
     // Tags are shared by all documents and case-insensitive. Last chosen color wins.
     override suspend fun addTag(hash: String, raw: String, colorArgb: Int) {

@@ -45,8 +45,8 @@ interface DocumentDao {
     @Query("UPDATE documents SET pageCount = :pageCount, thumbnailUpdatedAt = :updatedAt WHERE hash = :hash")
     suspend fun updatePreview(hash: String, pageCount: Int, updatedAt: Long)
 
-    @Query("UPDATE documents SET pinned = :pinned WHERE hash = :hash")
-    suspend fun setPinned(hash: String, pinned: Boolean)
+    @Query("UPDATE documents SET pinned = :isPinned WHERE hash = :hash")
+    suspend fun setPinned(hash: String, isPinned: Boolean)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTagIfAbsent(tag: TagEntity)

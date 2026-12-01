@@ -111,7 +111,7 @@ class LibraryRepositoryTest {
         assertEquals("New.pdf", doc.displayName)
         assertEquals(4, doc.lastPageIndex)
         assertEquals(10, doc.pageCount)
-        assertTrue(doc.pinned)
+        assertTrue(doc.isPinned)
     }
 
     @Test

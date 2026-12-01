@@ -25,7 +25,7 @@ interface LibraryRepository {
 
     suspend fun updatePageCount(hash: String, pageCount: Int)
 
-    suspend fun setPinned(hash: String, pinned: Boolean)
+    suspend fun setPinned(hash: String, isPinned: Boolean)
 
     suspend fun addTag(hash: String, raw: String, colorArgb: Int)
 

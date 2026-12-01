@@ -130,7 +130,7 @@ fun PdfViewer(
     overlays: List<PageOverlay> = emptyList(),
     onTap: () -> Unit = {},
     topInset: Dp = 0.dp,
-    nightMode: Boolean = false,
+    isNightMode: Boolean = false,
 ) {
     val pageCount by manager.pageCount.collectAsState()
     val sizes by manager.pageSizes.collectAsState()
@@ -181,8 +181,8 @@ fun PdfViewer(
                 null // Page closed or document edited meanwhile: treat as no link.
             }
         }
-        TapResolver { confirmed ->
-            if (!confirmed) {
+        TapResolver { isConfirmed ->
+            if (!isConfirmed) {
                 lookup.cancel()
                 return@TapResolver
             }
@@ -207,7 +207,7 @@ fun PdfViewer(
                 selection.clear()
                 TapResolver {}
             }
-            hit == null -> TapResolver { confirmed -> if (confirmed) onTap() }
+            hit == null -> TapResolver { isConfirmed -> if (isConfirmed) onTap() }
             else -> onLinkTap(hit.pageIndex, hit.nx, hit.ny)
         }
     }
@@ -238,7 +238,7 @@ fun PdfViewer(
     }
 
     val zoomable = mode == ReadingMode.Vertical
-    CompositionLocalProvider(LocalPdfNightMode provides nightMode) {
+    CompositionLocalProvider(LocalPdfNightMode provides isNightMode) {
     BoxWithConstraints(
         modifier
             .clipToBounds()
@@ -534,13 +534,13 @@ internal fun PdfPageImage(
     val sizes by manager.pageSizes.collectAsState()
     val version by manager.version.collectAsState()
     val size = sizes.getOrNull(index) ?: return
-    val nightMode = LocalPdfNightMode.current
-    val pageFilter = if (nightMode) InvertColorFilter else null
+    val isNightMode = LocalPdfNightMode.current
+    val pageFilter = if (isNightMode) InvertColorFilter else null
 
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio((size.width / size.height).toFloat())
-            .background(if (nightMode) Color.Black else Color.White),
+            .background(if (isNightMode) Color.Black else Color.White),
         contentAlignment = Alignment.Center,
     ) {
         val layoutWidthPx = if (constraints.hasBoundedWidth) constraints.maxWidth else 0

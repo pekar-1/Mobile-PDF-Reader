@@ -19,7 +19,7 @@ data class DocumentEntity(
     val pageCount: Int,
     // null = no thumbnail yet
     val thumbnailUpdatedAt: Long?,
-    val pinned: Boolean,
+    @ColumnInfo(name = "pinned") val isPinned: Boolean,
 )
 
 // "Exam" and "exam" are the same tag.

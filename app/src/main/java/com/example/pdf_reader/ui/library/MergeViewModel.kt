@@ -42,7 +42,7 @@ class MergeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun start(item: DocumentWithTags) {
-        if (_session.value?.saving == true) return
+        if (_session.value?.isSaving == true) return
         val hash = item.document.hash
         _session.value = MergeSession(
             step = MergeStep.Pick,
@@ -51,13 +51,13 @@ class MergeViewModel @Inject constructor(
             selected = setOf(hash),
             extras = emptyList(),
             order = listOf(hash),
-            saving = false,
+            isSaving = false,
         )
     }
 
     fun back() {
         val session = _session.value ?: return
-        if (session.saving) return
+        if (session.isSaving) return
         _session.value = when (session.step) {
             MergeStep.Order -> session.copy(step = MergeStep.Pick)
             MergeStep.Pick -> null
@@ -66,7 +66,7 @@ class MergeViewModel @Inject constructor(
 
     fun toggle(key: String) {
         val session = _session.value ?: return
-        if (session.saving || session.step != MergeStep.Pick) return
+        if (session.isSaving || session.step != MergeStep.Pick) return
         _session.value = session.copy(
             selected = toggleMergeSelection(session.selected, session.anchorKey, key),
         )
@@ -74,10 +74,10 @@ class MergeViewModel @Inject constructor(
 
     fun addFromFile(uri: Uri) {
         val current = _session.value ?: return
-        if (current.saving || current.step != MergeStep.Pick) return
+        if (current.isSaving || current.step != MergeStep.Pick) return
         viewModelScope.launch {
             val session = _session.value ?: return@launch
-            if (session.saving || session.step != MergeStep.Pick) return@launch
+            if (session.isSaving || session.step != MergeStep.Pick) return@launch
             val uriString = uri.toString()
             val libraryHit = documents.value.firstOrNull { it.document.uri == uriString }
             if (libraryHit != null) {
@@ -101,11 +101,11 @@ class MergeViewModel @Inject constructor(
 
     fun continueToOrder() {
         val session = _session.value ?: return
-        if (session.saving || session.selected.size < 2) return
+        if (session.isSaving || session.selected.size < 2) return
         val docs = documents.value
         val visual = visualMergeKeys(
-            pinnedHashes = docs.filter { it.document.pinned }.map { it.document.hash },
-            recentHashes = docs.filter { !it.document.pinned }.map { it.document.hash },
+            pinnedHashes = docs.filter { it.document.isPinned }.map { it.document.hash },
+            recentHashes = docs.filter { !it.document.isPinned }.map { it.document.hash },
             extraKeys = session.extras.map { it.key },
         )
         _session.value = session.copy(
@@ -116,13 +116,13 @@ class MergeViewModel @Inject constructor(
 
     fun move(key: String, delta: Int) {
         val session = _session.value ?: return
-        if (session.saving || session.step != MergeStep.Order) return
+        if (session.isSaving || session.step != MergeStep.Order) return
         _session.value = session.copy(order = moveMergeItem(session.order, key, delta))
     }
 
     fun save(output: Uri) {
         val session = _session.value ?: return
-        if (session.saving || session.step != MergeStep.Order || session.order.size < 2) return
+        if (session.isSaving || session.step != MergeStep.Order || session.order.size < 2) return
         val outputString = output.toString()
         val inputs = resolve(session)
         if (inputs == null) {
@@ -133,7 +133,7 @@ class MergeViewModel @Inject constructor(
             viewModelScope.launch { _messages.emit(UiText.Res(R.string.merge_same_file)) }
             return
         }
-        _session.value = session.copy(saving = true)
+        _session.value = session.copy(isSaving = true)
         viewModelScope.launch {
             try {
                 val pages = withContext(Dispatchers.IO) {
@@ -154,7 +154,7 @@ class MergeViewModel @Inject constructor(
             } catch (e: Exception) {
                 _messages.emit(UiText.of(e, R.string.merge_error))
             } finally {
-                _session.value = _session.value?.copy(saving = false)
+                _session.value = _session.value?.copy(isSaving = false)
             }
         }
     }

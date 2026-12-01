@@ -108,9 +108,9 @@ fun DocumentCard(
                     )
                     IconButton(onClick = onTogglePin, modifier = Modifier.size(32.dp)) {
                         Icon(
-                            imageVector = if (doc.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            imageVector = if (doc.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                             contentDescription = null,
-                            tint = if (doc.pinned) {
+                            tint = if (doc.isPinned) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant

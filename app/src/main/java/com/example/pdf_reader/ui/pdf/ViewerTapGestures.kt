@@ -12,7 +12,7 @@ import kotlin.math.hypot
 
 // Called once: true = single tap, false = first half of a double tap.
 internal fun interface TapResolver {
-    fun resolve(confirmed: Boolean)
+    fun resolve(isConfirmed: Boolean)
 }
 
 internal object TapClassifier {

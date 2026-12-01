@@ -51,7 +51,7 @@ class LibraryActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalThumbnailStore provides thumbnails) {
                     val documents by viewModel.documents.collectAsStateWithLifecycle()
                     val query by viewModel.query.collectAsStateWithLifecycle()
-                    val opening by viewModel.opening.collectAsStateWithLifecycle()
+                    val isOpening by viewModel.isOpening.collectAsStateWithLifecycle()
                     val removal by viewModel.removal.collectAsStateWithLifecycle()
                     val mergeSession by mergeViewModel.session.collectAsStateWithLifecycle()
                     val mergeDocuments by mergeViewModel.documents.collectAsStateWithLifecycle()
@@ -139,7 +139,7 @@ class LibraryActivity : ComponentActivity() {
                         LibraryScreen(
                             documents = documents,
                             query = query,
-                            opening = opening,
+                            isOpening = isOpening,
                             onQueryChange = { viewModel.query.value = it },
                             onOpenPicker = { picker.launch(arrayOf("application/pdf")) },
                             onOpenDocument = viewModel::openExisting,

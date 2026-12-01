@@ -64,7 +64,7 @@ fun PageEditorScreen(
     onThumb: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = !state.busy, onBack = onBack)
+    BackHandler(enabled = !state.isBusy, onBack = onBack)
     val failed = state.failed
 
     Box(modifier.fillMaxSize()) {
@@ -77,7 +77,7 @@ fun PageEditorScreen(
                 Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack, enabled = !state.busy) {
+                IconButton(onClick = onBack, enabled = !state.isBusy) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = stringResource(R.string.reader_back),
@@ -120,20 +120,20 @@ fun PageEditorScreen(
                         textAlign = TextAlign.Center,
                     )
 
-                    !state.ready -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    !state.isReady -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
                     else -> PageGrid(
                         pageCount = state.pageCount,
                         selected = state.selected,
                         thumbs = state.thumbs,
                         generation = state.generation,
-                        enabled = !state.busy,
+                        enabled = !state.isBusy,
                         onToggle = onToggle,
                         onThumb = onThumb,
                     )
                 }
             }
-            if (failed == null && state.ready) {
+            if (failed == null && state.isReady) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
                     Column(
                         Modifier
@@ -143,7 +143,7 @@ fun PageEditorScreen(
                     ) {
                         OutlinedButton(
                             onClick = onRotate,
-                            enabled = !state.busy,
+                            enabled = !state.isBusy,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Icon(
@@ -158,7 +158,7 @@ fun PageEditorScreen(
                         }
                         OutlinedButton(
                             onClick = onExtract,
-                            enabled = !state.busy && state.selected.isNotEmpty(),
+                            enabled = !state.isBusy && state.selected.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Icon(
@@ -173,7 +173,7 @@ fun PageEditorScreen(
                         }
                         Button(
                             onClick = onSave,
-                            enabled = !state.busy,
+                            enabled = !state.isBusy,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_save_copy))
@@ -183,7 +183,7 @@ fun PageEditorScreen(
             }
         }
 
-        if (state.busy) {
+        if (state.isBusy) {
             Box(
                 Modifier
                     .fillMaxSize()

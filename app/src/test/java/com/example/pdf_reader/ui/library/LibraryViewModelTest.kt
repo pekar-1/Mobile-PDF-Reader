@@ -90,7 +90,7 @@ class LibraryViewModelTest {
             lastPageIndex = 0,
             pageCount = 1,
             thumbnailUpdatedAt = null,
-            pinned = false,
+            isPinned = false,
         ),
         tags = tags.map { TagEntity(it, 0) },
     )
@@ -110,8 +110,8 @@ private class FakeLibraryRepository : LibraryRepository {
     override fun saveLastPageAsync(hash: String, pageIndex: Int) = Unit
     override suspend fun updatePreview(hash: String, pageCount: Int) = Unit
     override suspend fun updatePageCount(hash: String, pageCount: Int) = Unit
-    override suspend fun setPinned(hash: String, pinned: Boolean) {
-        this.pinned[hash] = pinned
+    override suspend fun setPinned(hash: String, isPinned: Boolean) {
+        pinned[hash] = isPinned
     }
     override suspend fun addTag(hash: String, raw: String, colorArgb: Int) = Unit
     override suspend fun removeTag(hash: String, tag: String) = Unit

@@ -23,8 +23,8 @@ import javax.inject.Inject
 data class RemovalRequest(
     val hash: String,
     val displayName: String,
-    // File can't be opened anymore.
-    val unavailable: Boolean,
+    // false = the file can't be opened anymore.
+    val isAvailable: Boolean,
 )
 
 data class OpenDocument(
@@ -38,8 +38,8 @@ class LibraryViewModel @Inject constructor(
     private val repo: LibraryRepository,
 ) : ViewModel() {
     val query = MutableStateFlow("")
-    private val _opening = MutableStateFlow(false)
-    val opening: StateFlow<Boolean> = _opening.asStateFlow()
+    private val _isOpening = MutableStateFlow(false)
+    val isOpening: StateFlow<Boolean> = _isOpening.asStateFlow()
 
     private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
     val messages = _messages.asSharedFlow()
@@ -68,14 +68,14 @@ class LibraryViewModel @Inject constructor(
 
     fun onPicked(uri: Uri) {
         viewModelScope.launch {
-            _opening.value = true
+            _isOpening.value = true
             try {
                 val document = repo.rememberPicked(uri)
                 emitOpen(document.uri, document.hash, document.displayName)
             } catch (e: Exception) {
                 _messages.emit(UiText.of(e, R.string.library_error_cannot_open_file))
             } finally {
-                _opening.value = false
+                _isOpening.value = false
             }
         }
     }
@@ -101,8 +101,8 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun togglePinned(hash: String, pinned: Boolean) {
-        viewModelScope.launch { repo.setPinned(hash, pinned) }
+    fun togglePinned(hash: String, isPinned: Boolean) {
+        viewModelScope.launch { repo.setPinned(hash, isPinned) }
     }
 
     fun addTag(hash: String, tag: String, colorArgb: Int) {
@@ -114,11 +114,11 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun requestRemove(item: DocumentWithTags) {
-        _removal.value = RemovalRequest(item.document.hash, item.document.displayName, unavailable = false)
+        _removal.value = RemovalRequest(item.document.hash, item.document.displayName, isAvailable = true)
     }
 
     fun reportUnavailable(item: DocumentWithTags) {
-        _removal.value = RemovalRequest(item.document.hash, item.document.displayName, unavailable = true)
+        _removal.value = RemovalRequest(item.document.hash, item.document.displayName, isAvailable = false)
     }
 
     fun dismissRemove() {

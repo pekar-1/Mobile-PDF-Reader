@@ -35,13 +35,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class PageEditorUi(
-    val ready: Boolean = false,
+    val isReady: Boolean = false,
     val failed: UiText? = null,
     val pageCount: Int = 0,
     val selected: Set<Int> = emptySet(),
     val thumbs: Map<Int, ImageBitmap> = emptyMap(),
     val generation: Int = 0,
-    val busy: Boolean = false,
+    val isBusy: Boolean = false,
 )
 
 @HiltViewModel(assistedFactory = PageEditorViewModel.Factory::class)
@@ -76,7 +76,7 @@ class PageEditorViewModel @AssistedInject constructor(
                 if (count <= 0) {
                     _state.value = PageEditorUi(failed = UiText.Res(R.string.pages_error))
                 } else {
-                    _state.value = PageEditorUi(ready = true, pageCount = count)
+                    _state.value = PageEditorUi(isReady = true, pageCount = count)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -92,7 +92,7 @@ class PageEditorViewModel @AssistedInject constructor(
 
     fun toggle(index: Int) {
         val ui = _state.value
-        if (!ui.ready || ui.busy || index !in 0 until ui.pageCount) return
+        if (!ui.isReady || ui.isBusy || index !in 0 until ui.pageCount) return
         _state.update { current ->
             val next = current.selected.toMutableSet()
             if (!next.add(index)) next.remove(index)
@@ -102,7 +102,7 @@ class PageEditorViewModel @AssistedInject constructor(
 
     fun ensureThumb(index: Int) {
         val ui = _state.value
-        if (!ui.ready || ui.busy || index !in 0 until ui.pageCount || ui.thumbs.containsKey(index)) return
+        if (!ui.isReady || ui.isBusy || index !in 0 until ui.pageCount || ui.thumbs.containsKey(index)) return
         val key = ui.generation to index
         if (!thumbJobs.add(key)) return
         viewModelScope.launch {
@@ -124,9 +124,9 @@ class PageEditorViewModel @AssistedInject constructor(
 
     fun rotate() {
         val ui = _state.value
-        if (!ui.ready || ui.busy) return
+        if (!ui.isReady || ui.isBusy) return
         val selected = ui.selected
-        _state.update { it.copy(busy = true, thumbs = emptyMap(), generation = it.generation + 1) }
+        _state.update { it.copy(isBusy = true, thumbs = emptyMap(), generation = it.generation + 1) }
         viewModelScope.launch {
             try {
                 withContext(dispatcher + NonCancellable) {
@@ -137,20 +137,20 @@ class PageEditorViewModel @AssistedInject constructor(
             } catch (e: Exception) {
                 _messages.emit(UiText.of(e, R.string.pages_error))
             } finally {
-                _state.update { it.copy(busy = false) }
+                _state.update { it.copy(isBusy = false) }
             }
         }
     }
 
     fun extract() {
         val ui = _state.value
-        if (!ui.ready || ui.busy) return
+        if (!ui.isReady || ui.isBusy) return
         if (ui.selected.isEmpty()) {
             viewModelScope.launch { _messages.emit(UiText.Res(R.string.pages_extract_need)) }
             return
         }
         val selected = ui.selected
-        _state.update { it.copy(busy = true, thumbs = emptyMap(), generation = it.generation + 1) }
+        _state.update { it.copy(isBusy = true, thumbs = emptyMap(), generation = it.generation + 1) }
         viewModelScope.launch {
             try {
                 val count = withContext(dispatcher + NonCancellable) {
@@ -162,7 +162,7 @@ class PageEditorViewModel @AssistedInject constructor(
                 }
                 _state.update {
                     it.copy(
-                        busy = false,
+                        isBusy = false,
                         pageCount = count,
                         selected = emptySet(),
                         thumbs = emptyMap(),
@@ -171,7 +171,7 @@ class PageEditorViewModel @AssistedInject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(busy = false) }
+                _state.update { it.copy(isBusy = false) }
                 _messages.emit(UiText.of(e, R.string.pages_error))
             }
         }
@@ -179,12 +179,12 @@ class PageEditorViewModel @AssistedInject constructor(
 
     fun save(output: Uri) {
         val ui = _state.value
-        if (!ui.ready || ui.busy) return
+        if (!ui.isReady || ui.isBusy) return
         if (output == source) {
             viewModelScope.launch { _messages.emit(UiText.Res(R.string.pages_same_file)) }
             return
         }
-        _state.update { it.copy(busy = true) }
+        _state.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             try {
                 val pages = withContext(dispatcher + NonCancellable) {
@@ -201,7 +201,7 @@ class PageEditorViewModel @AssistedInject constructor(
             } catch (e: Exception) {
                 _messages.emit(UiText.of(e, R.string.pages_error))
             } finally {
-                _state.update { it.copy(busy = false) }
+                _state.update { it.copy(isBusy = false) }
             }
         }
     }

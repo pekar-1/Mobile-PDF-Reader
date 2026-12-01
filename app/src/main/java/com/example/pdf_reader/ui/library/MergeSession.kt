@@ -15,7 +15,7 @@ data class MergeSession(
     val selected: Set<String>,
     val extras: List<MergeExtra>,
     val order: List<String>,
-    val saving: Boolean,
+    val isSaving: Boolean,
 )
 
 fun toggleMergeSelection(selected: Set<String>, anchorKey: String, key: String): Set<String> {

@@ -45,15 +45,15 @@ fun ReaderTopBar(
     pageCount: Int,
     mode: ReadingMode,
     onModeChange: (ReadingMode) -> Unit,
-    searchOpen: Boolean,
+    isSearchOpen: Boolean,
     onToggleSearch: () -> Unit,
-    nightMode: Boolean,
+    isNightMode: Boolean,
     onNightModeChange: (Boolean) -> Unit,
     onEditPages: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
+    var isMenuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -74,13 +74,13 @@ fun ReaderTopBar(
             PageBadge(page = pageIndex + 1, total = pageCount)
         }
         ReadingModeSelector(mode = mode, onModeChange = onModeChange)
-        IconButton(onClick = { onNightModeChange(!nightMode) }) {
+        IconButton(onClick = { onNightModeChange(!isNightMode) }) {
             Icon(
                 Icons.Outlined.DarkMode,
                 contentDescription = stringResource(
-                    if (nightMode) R.string.reader_night_mode_off else R.string.reader_night_mode_on,
+                    if (isNightMode) R.string.reader_night_mode_off else R.string.reader_night_mode_on,
                 ),
-                tint = if (nightMode) {
+                tint = if (isNightMode) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -94,20 +94,20 @@ fun ReaderTopBar(
             )
         }
         Box {
-            IconButton(onClick = { menuOpen = true }) {
+            IconButton(onClick = { isMenuOpen = true }) {
                 Icon(
                     Icons.Outlined.MoreVert,
                     contentDescription = stringResource(R.string.reader_more),
                 )
             }
             DropdownMenu(
-                expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
+                expanded = isMenuOpen,
+                onDismissRequest = { isMenuOpen = false },
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.library_card_edit_pages)) },
                     onClick = {
-                        menuOpen = false
+                        isMenuOpen = false
                         onEditPages()
                     },
                 )

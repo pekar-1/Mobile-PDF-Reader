@@ -68,7 +68,7 @@ fun MergeScreen(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = !session.saving, onBack = onBack)
+    BackHandler(enabled = !session.isSaving, onBack = onBack)
 
     val title = stringResource(
         if (session.step == MergeStep.Pick) R.string.merge_title else R.string.merge_order_title,
@@ -87,7 +87,7 @@ fun MergeScreen(
                 Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack, enabled = !session.saving) {
+                IconButton(onClick = onBack, enabled = !session.isSaving) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = stringResource(R.string.reader_back),
@@ -132,14 +132,14 @@ fun MergeScreen(
                     if (session.step == MergeStep.Pick) {
                         OutlinedButton(
                             onClick = onAddFile,
-                            enabled = !session.saving,
+                            enabled = !session.isSaving,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_add_file))
                         }
                         Button(
                             onClick = onContinue,
-                            enabled = session.selected.size >= 2 && !session.saving,
+                            enabled = session.selected.size >= 2 && !session.isSaving,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_combine, session.selected.size))
@@ -147,7 +147,7 @@ fun MergeScreen(
                     } else {
                         Button(
                             onClick = onSave,
-                            enabled = session.order.size >= 2 && !session.saving,
+                            enabled = session.order.size >= 2 && !session.isSaving,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_save_copy))
@@ -157,7 +157,7 @@ fun MergeScreen(
             }
         }
 
-        if (session.saving) {
+        if (session.isSaving) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -177,8 +177,8 @@ private fun PickList(
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pinned = documents.filter { it.document.pinned }
-    val recent = documents.filter { !it.document.pinned }
+    val pinned = documents.filter { it.document.isPinned }
+    val recent = documents.filter { !it.document.isPinned }
     val known = documents.map { it.document.hash }.toSet()
     val anchorMissing = session.anchorKey !in known
     val nowMs = remember { System.currentTimeMillis() }
@@ -198,7 +198,7 @@ private fun PickList(
                     thumbKey = null,
                     thumbVersion = null,
                     selected = true,
-                    locked = true,
+                    isLocked = true,
                     nowMs = nowMs,
                     onClick = {},
                 )
@@ -227,7 +227,7 @@ private fun PickList(
                     thumbKey = null,
                     thumbVersion = null,
                     selected = extra.key in session.selected,
-                    locked = false,
+                    isLocked = false,
                     nowMs = nowMs,
                     onClick = { onToggle(extra.key) },
                 )
@@ -252,7 +252,7 @@ private fun LibraryMergeCard(
         thumbKey = doc.hash,
         thumbVersion = doc.thumbnailUpdatedAt,
         selected = doc.hash in session.selected,
-        locked = doc.hash == session.anchorKey,
+        isLocked = doc.hash == session.anchorKey,
         nowMs = nowMs,
         onClick = { onToggle(doc.hash) },
     )
@@ -280,7 +280,7 @@ private fun OrderList(
             val arrows: @Composable () -> Unit = {
                 IconButton(
                     onClick = { onMoveUp(key) },
-                    enabled = index > 0 && !session.saving,
+                    enabled = index > 0 && !session.isSaving,
                     modifier = Modifier.size(32.dp),
                 ) {
                     Icon(
@@ -290,7 +290,7 @@ private fun OrderList(
                 }
                 IconButton(
                     onClick = { onMoveDown(key) },
-                    enabled = index < session.order.lastIndex && !session.saving,
+                    enabled = index < session.order.lastIndex && !session.isSaving,
                     modifier = Modifier.size(32.dp),
                 ) {
                     Icon(
@@ -308,7 +308,7 @@ private fun OrderList(
                     thumbKey = doc.document.hash,
                     thumbVersion = doc.document.thumbnailUpdatedAt,
                     selected = false,
-                    locked = true,
+                    isLocked = true,
                     nowMs = nowMs,
                     onClick = {},
                     trailing = arrows,
@@ -322,7 +322,7 @@ private fun OrderList(
                     thumbKey = null,
                     thumbVersion = null,
                     selected = false,
-                    locked = true,
+                    isLocked = true,
                     nowMs = nowMs,
                     onClick = {},
                     trailing = arrows,
@@ -341,7 +341,7 @@ private fun MergeLibraryCard(
     thumbKey: String?,
     thumbVersion: Long?,
     selected: Boolean,
-    locked: Boolean,
+    isLocked: Boolean,
     nowMs: Long,
     onClick: () -> Unit,
     trailing: @Composable (() -> Unit)? = null,
@@ -374,7 +374,7 @@ private fun MergeLibraryCard(
         Box(
             Modifier
                 .fillMaxWidth()
-                .clickable(enabled = !locked, onClick = onClick),
+                .clickable(enabled = !isLocked, onClick = onClick),
         ) {
             Row(
                 Modifier.fillMaxWidth(),

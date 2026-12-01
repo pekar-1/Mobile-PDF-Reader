@@ -63,24 +63,24 @@ class SearchState internal constructor(
     fun updateQuery(value: String) {
         if (value == query) return
         query = value
-        restart(debounce = true)
+        restart(shouldDebounce = true)
     }
 
     fun toggleFlag(flag: Int) {
         flags = flags xor flag
-        restart(debounce = false)
+        restart(shouldDebounce = false)
     }
 
     fun clear() {
         query = ""
-        restart(debounce = false)
+        restart(shouldDebounce = false)
     }
 
     fun next() = navigate(results.next(currentIndex))
 
     fun prev() = navigate(results.prev(currentIndex))
 
-    internal fun onDocumentChanged() = restart(debounce = false)
+    internal fun onDocumentChanged() = restart(shouldDebounce = false)
 
     // Restarts the search after every edit. Never returns.
     internal suspend fun followDocumentChanges() {
@@ -93,7 +93,7 @@ class SearchState internal constructor(
         navigationTick++
     }
 
-    private fun restart(debounce: Boolean) {
+    private fun restart(shouldDebounce: Boolean) {
         job?.cancel()
         results = SearchResults.EMPTY
         currentIndex = -1
@@ -103,7 +103,7 @@ class SearchState internal constructor(
         val f = flags
         val start = firstVisiblePage()
         job = scope.launch {
-            if (debounce) delay(DEBOUNCE_MS)
+            if (shouldDebounce) delay(DEBOUNCE_MS)
             isSearching = true
             try {
                 manager.searchDocument(q, f, start).collect { page ->

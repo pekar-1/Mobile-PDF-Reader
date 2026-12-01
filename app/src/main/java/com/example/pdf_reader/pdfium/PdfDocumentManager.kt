@@ -222,7 +222,7 @@ class PdfDocumentManager private constructor(
                 visibleDemand.first { it == 0 } // Visible pages first.
                 if (cache[key] != null) return
                 stats.prefetchStarted.incrementAndGet()
-                if (awaitShared(key, prefetch = true) != null) stats.prefetchCompleted.incrementAndGet()
+                if (awaitShared(key, isPrefetch = true) != null) stats.prefetchCompleted.incrementAndGet()
             }
         } catch (e: CancellationException) {
             throw e
@@ -232,11 +232,11 @@ class PdfDocumentManager private constructor(
         }
     }
 
-    private suspend fun awaitShared(key: RenderKey, prefetch: Boolean = false): Bitmap? {
+    private suspend fun awaitShared(key: RenderKey, isPrefetch: Boolean = false): Bitmap? {
         val entry = synchronized(inFlightLock) {
             inFlight.getOrPut(key) { startRender(key) }.also {
                 it.waiters++
-                if (!prefetch && it.priorityWaiters++ == 0) visibleDemand.value += 1
+                if (!isPrefetch && it.priorityWaiters++ == 0) visibleDemand.value += 1
             }
         }
         try {
@@ -248,7 +248,7 @@ class PdfDocumentManager private constructor(
         } finally {
             synchronized(inFlightLock) {
                 entry.waiters--
-                if (!prefetch && --entry.priorityWaiters == 0) visibleDemand.value -= 1
+                if (!isPrefetch && --entry.priorityWaiters == 0) visibleDemand.value -= 1
                 if (entry.waiters == 0) {
                     if (inFlight[key] === entry) inFlight.remove(key)
                     if (!entry.deferred.isCompleted) entry.cancel()

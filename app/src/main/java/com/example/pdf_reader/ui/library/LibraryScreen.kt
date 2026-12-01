@@ -76,7 +76,7 @@ private val CollapseSizeSpec = tween<IntSize>(durationMillis = 120)
 fun LibraryScreen(
     documents: List<DocumentWithTags>,
     query: String,
-    opening: Boolean,
+    isOpening: Boolean,
     onQueryChange: (String) -> Unit,
     onOpenPicker: () -> Unit,
     onOpenDocument: (DocumentWithTags) -> Unit,
@@ -93,8 +93,8 @@ fun LibraryScreen(
     onLanguageChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
-    var pinnedExpanded by rememberSaveable { mutableStateOf(true) }
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var isPinnedExpanded by rememberSaveable { mutableStateOf(true) }
     var tagTarget by remember { mutableStateOf<String?>(null) }
     var cardMenu by remember { mutableStateOf<DocumentWithTags?>(null) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -109,9 +109,9 @@ fun LibraryScreen(
         }
     }
 
-    val searching = searchOpen || query.isNotEmpty()
-    val pinned = documents.filter { it.document.pinned }
-    val recent = documents.filter { !it.document.pinned }
+    val isSearching = isSearchOpen || query.isNotEmpty()
+    val pinned = documents.filter { it.document.isPinned }
+    val recent = documents.filter { !it.document.isPinned }
     val emptyLibrary = documents.isEmpty() && query.isBlank()
     val noHits = documents.isEmpty() && query.isNotBlank()
 
@@ -131,11 +131,11 @@ fun LibraryScreen(
             Column(Modifier.fillMaxSize()) {
                 LibraryHeader(
                     query = query,
-                    searchOpen = searching,
+                    isSearchOpen = isSearching,
                     onQueryChange = onQueryChange,
-                    onOpenSearch = { searchOpen = true },
+                    onOpenSearch = { isSearchOpen = true },
                     onCloseSearch = {
-                        searchOpen = false
+                        isSearchOpen = false
                         onQueryChange("")
                     },
                     onOpenSidebar = { scope.launch { drawerState.open() } },
@@ -163,11 +163,11 @@ fun LibraryScreen(
                                 Column {
                                     SectionHeader(
                                         title = stringResource(R.string.library_pinned),
-                                        expanded = pinnedExpanded,
-                                        onToggle = { pinnedExpanded = !pinnedExpanded },
+                                        isExpanded = isPinnedExpanded,
+                                        onToggle = { isPinnedExpanded = !isPinnedExpanded },
                                     )
                                     AnimatedVisibility(
-                                        visible = pinnedExpanded,
+                                        visible = isPinnedExpanded,
                                         enter = expandVertically(CollapseSizeSpec) + fadeIn(
                                             CollapseSpec
                                         ),
@@ -185,7 +185,7 @@ fun LibraryScreen(
                                                     onTogglePin = {
                                                         onTogglePin(
                                                             item.document.hash,
-                                                            !item.document.pinned
+                                                            !item.document.isPinned
                                                         )
                                                     },
                                                     onAddTag = { tagTarget = item.document.hash },
@@ -219,7 +219,7 @@ fun LibraryScreen(
                                     onOpen = { onOpenDocument(item) },
                                     onLongPress = { cardMenu = item },
                                     onTogglePin = {
-                                        onTogglePin(item.document.hash, !item.document.pinned)
+                                        onTogglePin(item.document.hash, !item.document.isPinned)
                                     },
                                     onAddTag = { tagTarget = item.document.hash },
                                     onRemoveTag = { onRemoveTag(item.document.hash, it) },
@@ -238,7 +238,7 @@ fun LibraryScreen(
                     .padding(end = 18.dp, bottom = 16.dp),
             )
 
-            if (opening) {
+            if (isOpening) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -303,7 +303,7 @@ private fun RemoveDocumentDialog(
         text = {
             Text(
                 stringResource(
-                    if (request.unavailable) R.string.library_file_unavailable else R.string.library_remove_body,
+                    if (!request.isAvailable) R.string.library_file_unavailable else R.string.library_remove_body,
                     request.displayName,
                 ),
             )
@@ -320,7 +320,7 @@ private fun RemoveDocumentDialog(
 @Composable
 private fun LibraryHeader(
     query: String,
-    searchOpen: Boolean,
+    isSearchOpen: Boolean,
     onQueryChange: (String) -> Unit,
     onOpenSearch: () -> Unit,
     onCloseSearch: () -> Unit,
@@ -334,7 +334,7 @@ private fun LibraryHeader(
             .fillMaxWidth()
             .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
     ) {
-        if (searchOpen) {
+        if (isSearchOpen) {
             TextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -419,7 +419,7 @@ private fun EmptyLibrary(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
+private fun SectionHeader(title: String, isExpanded: Boolean, onToggle: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -436,7 +436,7 @@ private fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit
             modifier = Modifier.weight(1f),
         )
         Text(
-            stringResource(if (expanded) R.string.library_collapse else R.string.library_expand),
+            stringResource(if (isExpanded) R.string.library_collapse else R.string.library_expand),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

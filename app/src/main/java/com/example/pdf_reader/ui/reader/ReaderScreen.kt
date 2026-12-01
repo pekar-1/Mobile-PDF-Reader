@@ -60,24 +60,24 @@ internal fun ReaderScreen(
     val open = state as? ReaderState.Open
     val manager = open?.manager
     val search = open?.search
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var readingMode by rememberSaveable { mutableStateOf(ReadingMode.Vertical) }
-    var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var isChromeVisible by rememberSaveable { mutableStateOf(true) }
     val (themeMode, setThemeMode) = rememberThemeMode()
-    val nightMode = isDarkTheme(themeMode)
+    val isNightMode = isDarkTheme(themeMode)
     val density = LocalDensity.current
     var chromeHeightPx by remember { mutableIntStateOf(0) }
     val pageCount = manager?.pageCount?.collectAsState()?.value ?: 0
-    val chrome = chromeVisible || searchOpen
+    val isChromeShown = isChromeVisible || isSearchOpen
     val topInset = with(density) { chromeHeightPx.toDp() }
 
     fun showChrome() {
-        chromeVisible = true
+        isChromeVisible = true
     }
 
     fun toggleChrome() {
-        if (searchOpen) return
-        chromeVisible = !chromeVisible
+        if (isSearchOpen) return
+        isChromeVisible = !isChromeVisible
     }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -101,7 +101,7 @@ internal fun ReaderScreen(
                         search = search,
                         onTap = { toggleChrome() },
                         topInset = topInset,
-                        nightMode = nightMode,
+                        isNightMode = isNightMode,
                     )
                 } else {
                     val start = pageIndex.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
@@ -112,8 +112,8 @@ internal fun ReaderScreen(
                         LaunchedEffect(listState) {
                             snapshotFlow { listState.isScrollInProgress }
                                 .distinctUntilChanged()
-                                .collect { scrolling ->
-                                    if (scrolling && !searchOpen) chromeVisible = false
+                                .collect { isScrolling ->
+                                    if (isScrolling && !isSearchOpen) isChromeVisible = false
                                 }
                         }
                         PdfViewer(
@@ -126,7 +126,7 @@ internal fun ReaderScreen(
                             search = search,
                             onTap = { toggleChrome() },
                             topInset = topInset,
-                            nightMode = nightMode,
+                            isNightMode = isNightMode,
                         )
                         LaunchedEffect(listState) {
                             snapshotFlow { listState.layoutInfo.viewportEndOffset > 0 }
@@ -145,7 +145,7 @@ internal fun ReaderScreen(
         }
 
         AnimatedVisibility(
-            visible = chrome,
+            visible = isChromeShown,
             enter = fadeIn(tween(90)) + slideInVertically(tween(90)) { -it / 3 },
             exit = fadeOut(tween(70)) + slideOutVertically(tween(70)) { -it / 3 },
             modifier = Modifier.align(Alignment.TopCenter),
@@ -169,12 +169,12 @@ internal fun ReaderScreen(
                             readingMode = it
                             showChrome()
                         },
-                        searchOpen = searchOpen,
+                        isSearchOpen = isSearchOpen,
                         onToggleSearch = {
-                            searchOpen = !searchOpen
-                            if (searchOpen) showChrome()
+                            isSearchOpen = !isSearchOpen
+                            if (isSearchOpen) showChrome()
                         },
-                        nightMode = nightMode,
+                        isNightMode = isNightMode,
                         onNightModeChange = { wantDark ->
                             setThemeMode(if (wantDark) AppSettings.THEME_DARK else AppSettings.THEME_LIGHT)
                         },
@@ -185,12 +185,12 @@ internal fun ReaderScreen(
                             .statusBarsPadding(),
                     )
                 }
-                if (search != null && searchOpen) {
+                if (search != null && isSearchOpen) {
                     PdfSearchBar(
                         search = search,
                         onClose = {
                             search.clear()
-                            searchOpen = false
+                            isSearchOpen = false
                         },
                     )
                 }
