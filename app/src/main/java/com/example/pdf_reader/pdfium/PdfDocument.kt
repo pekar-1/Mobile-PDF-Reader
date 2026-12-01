@@ -32,6 +32,14 @@ class PdfDocument private constructor(private var handle: Long) : AutoCloseable 
         openPages.filter { it.index > index }.forEach { it.index-- }
     }
 
+    // No page may be open. indices end up in this order, starting at destIndex.
+    fun movePages(indices: IntArray, destIndex: Int) {
+        check(openPages.isEmpty()) { "Close pages before moving them" }
+        if (!PageEditNative.nativeMovePages(requireHandle(), indices, destIndex)) {
+            throw PdfiumException("Cannot move pages", CoreNative.nativeGetLastError())
+        }
+    }
+
     // pageRange is 1-based, like "1,3,5-7", null = all pages.
     fun importPages(source: PdfDocument, pageRange: String? = null, insertIndex: Int = pageCount) {
         val before = pageCount

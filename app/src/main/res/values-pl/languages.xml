@@ -49,7 +49,7 @@
     <string name="merge_same_file">Wybierz nowy plik. Oryginały zostają bez zmian.</string>
     <string name="merge_extras">Dodane z pliku</string>
     <string name="merge_empty_result">Te pliki nie mają stron do skopiowania</string>
-    <string name="pages_hint">Dotknij strony, żeby ją zaznaczyć. Obrót działa na zaznaczenie, a bez zaznaczenia na wszystkie strony. Wytnij zostawia tylko zaznaczone.</string>
+    <string name="pages_hint">Dotknij stron, żeby je zaznaczyć. Obrót działa na zaznaczenie, a bez zaznaczenia na wszystkie strony. Strzałki przesuwają zaznaczone strony, Wytnij zostawia tylko je.</string>
     <string name="pages_rotate">Obróć o 90°</string>
     <string name="pages_extract">Wytnij (%1$d)</string>
     <string name="pages_extract_need">Zaznacz strony do wycięcia</string>
@@ -57,6 +57,13 @@
     <string name="pages_error">Nie udało się edytować stron</string>
     <string name="pages_cannot_open">Nie można otworzyć tego PDF-a</string>
     <string name="pages_same_file">Wybierz nowy plik. Oryginał zostaje bez zmian.</string>
+    <string name="pages_delete">Usuń (%1$d)</string>
+    <string name="pages_delete_all">Zostaw co najmniej jedną stronę</string>
+    <string name="pages_move_back">Przesuń zaznaczone strony do tyłu</string>
+    <string name="pages_move_forward">Przesuń zaznaczone strony do przodu</string>
+    <string name="pages_discard_title">Odrzucić zmiany?</string>
+    <string name="pages_discard_body">Zmiany nie są zapisane. Zapisz kopię, żeby je zachować.</string>
+    <string name="pages_discard">Odrzuć</string>
     <string name="reader_more">Więcej</string>
 
     <!-- New tag dialog -->

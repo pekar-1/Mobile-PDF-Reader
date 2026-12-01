@@ -1,7 +1,6 @@
 package com.example.pdf_reader.pdfium
 
 // In-memory page edits. Nothing here writes the source file.
-// Next edits (delete, reorder, …) belong as another function in this object.
 object PageEdits {
     // Empty selection rotates every page. Rotation is 0..3 quarter-turns.
     fun rotateQuarter(document: PdfDocument, selected: Set<Int>) {
@@ -33,5 +32,19 @@ object PageEdits {
             dest.close()
             throw e
         }
+    }
+
+    // Deletes from the end, so earlier indices stay valid. At least one page must stay.
+    fun deletePages(document: PdfDocument, selected: Set<Int>) {
+        val count = document.pageCount
+        val indices = selected.filter { it in 0 until count }.sortedDescending()
+        require(indices.size < count) { "Cannot delete every page" }
+        indices.forEach(document::deletePage)
+    }
+
+    // order: old indices in their new positions, see PageOrder.
+    fun reorder(document: PdfDocument, order: List<Int>) {
+        require(order.sorted() == (0 until document.pageCount).toList()) { "Order must list every page once" }
+        document.movePages(order.toIntArray(), 0)
     }
 }

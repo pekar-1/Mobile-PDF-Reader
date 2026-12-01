@@ -1,5 +1,7 @@
 #include <jni.h>
 
+#include <vector>
+
 #include "common/jni_utils.h"
 #include "common/native_document.h"
 #include "common/pdfium_lock.h"
@@ -25,6 +27,21 @@ void deletePage(JNIEnv* env, jclass, jlong documentHandle, jint index) {
     FPDFPage_Delete(document, index);
 }
 
+// indices: pages in their new order, placed starting at destIndex.
+jboolean movePages(JNIEnv* env, jclass, jlong documentHandle, jintArray indices, jint destIndex) {
+    if (indices == nullptr) {
+        throwIllegalArgument(env, "indices is null");
+        return JNI_FALSE;
+    }
+    const jsize length = env->GetArrayLength(indices);
+    std::vector<int> pages(static_cast<size_t>(length));
+    env->GetIntArrayRegion(indices, 0, length, pages.data());
+    PDFIUM_LOCK();
+    FPDF_DOCUMENT document = requireDocument(env, documentHandle);
+    if (document == nullptr) return JNI_FALSE;
+    return FPDF_MovePages(document, pages.data(), static_cast<unsigned long>(length), destIndex) ? JNI_TRUE : JNI_FALSE;
+}
+
 // rotation: 0 = 0°, 1 = 90°, 2 = 180°, 3 = 270° clockwise.
 void setRotation(JNIEnv* env, jclass, jlong pageHandle, jint rotation) {
     if (rotation < 0 || rotation > 3) {
@@ -39,6 +56,7 @@ void setRotation(JNIEnv* env, jclass, jlong pageHandle, jint rotation) {
 
 const JNINativeMethod kMethods[] = {
     {"nativeDeletePage", "(JI)V", reinterpret_cast<void*>(deletePage)},
+    {"nativeMovePages", "(J[II)Z", reinterpret_cast<void*>(movePages)},
     {"nativeSetRotation", "(JI)V", reinterpret_cast<void*>(setRotation)},
 };
 

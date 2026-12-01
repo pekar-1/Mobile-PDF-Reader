@@ -79,6 +79,8 @@ class PageEditorActivity : ComponentActivity() {
                     onToggle = model::toggle,
                     onRotate = model::rotate,
                     onExtract = model::extract,
+                    onDelete = model::deleteSelected,
+                    onMove = model::moveSelected,
                     onSave = { save.launch(suggestedEditedFileName(displayName)) },
                     onThumb = model::ensureThumb,
                     modifier = Modifier.fillMaxSize(),

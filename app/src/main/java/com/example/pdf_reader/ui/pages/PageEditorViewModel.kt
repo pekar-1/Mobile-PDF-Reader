@@ -11,6 +11,7 @@ import com.example.pdf_reader.R
 import com.example.pdf_reader.data.DocumentFiles
 import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.pdfium.PageEdits
+import com.example.pdf_reader.pdfium.PageOrder
 import com.example.pdf_reader.pdfium.PdfDocument
 import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.pdfium.PdfRenderCancelToken
@@ -42,6 +43,8 @@ data class PageEditorUi(
     val thumbs: Map<Int, ImageBitmap> = emptyMap(),
     val generation: Int = 0,
     val isBusy: Boolean = false,
+    // Unsaved edits, Back asks before dropping them.
+    val isDirty: Boolean = false,
 )
 
 @HiltViewModel(assistedFactory = PageEditorViewModel.Factory::class)
@@ -132,6 +135,7 @@ class PageEditorViewModel @AssistedInject constructor(
                 withContext(dispatcher + NonCancellable) {
                     PageEdits.rotateQuarter(requireDocument(), selected)
                 }
+                _state.update { it.copy(isDirty = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -166,12 +170,64 @@ class PageEditorViewModel @AssistedInject constructor(
                         pageCount = count,
                         selected = emptySet(),
                         thumbs = emptyMap(),
+                        isDirty = true,
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(isBusy = false) }
+                _messages.emit(UiText.of(e, R.string.pages_error))
+            }
+        }
+    }
+
+    fun deleteSelected() {
+        val ui = _state.value
+        if (!ui.isReady || ui.isBusy || ui.selected.isEmpty()) return
+        if (ui.selected.size >= ui.pageCount) {
+            viewModelScope.launch { _messages.emit(UiText.Res(R.string.pages_delete_all)) }
+            return
+        }
+        val selected = ui.selected
+        edit(PageOrder.afterDelete(ui.pageCount, selected), clearSelection = true) {
+            PageEdits.deletePages(it, selected)
+        }
+    }
+
+    fun moveSelected(delta: Int) {
+        val ui = _state.value
+        if (!ui.isReady || ui.isBusy || ui.selected.isEmpty()) return
+        val order = PageOrder.moved(ui.pageCount, ui.selected, delta)
+        if (order == order.sorted()) return
+        edit(PageOrder.positions(order), clearSelection = false) { PageEdits.reorder(it, order) }
+    }
+
+    // Runs a structural edit. Thumbs and selection follow their pages via positions.
+    private fun edit(positions: Map<Int, Int>, clearSelection: Boolean, block: (PdfDocument) -> Unit) {
+        _state.update { it.copy(isBusy = true) }
+        viewModelScope.launch {
+            try {
+                val count = withContext(dispatcher + NonCancellable) {
+                    val doc = requireDocument()
+                    block(doc)
+                    doc.pageCount
+                }
+                _state.update { current ->
+                    current.copy(
+                        isBusy = false,
+                        isDirty = true,
+                        pageCount = count,
+                        selected = if (clearSelection) emptySet() else current.selected.mapNotNull(positions::get).toSet(),
+                        thumbs = PageOrder.remap(current.thumbs, positions),
+                        generation = current.generation + 1,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The document may be half edited, so redraw everything.
+                _state.update { it.copy(isBusy = false, thumbs = emptyMap(), generation = it.generation + 1) }
                 _messages.emit(UiText.of(e, R.string.pages_error))
             }
         }

@@ -23,9 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,8 +37,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,11 +69,15 @@ fun PageEditorScreen(
     onToggle: (Int) -> Unit,
     onRotate: () -> Unit,
     onExtract: () -> Unit,
+    onDelete: () -> Unit,
+    onMove: (Int) -> Unit,
     onSave: () -> Unit,
     onThumb: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = !state.isBusy, onBack = onBack)
+    var isDiscardAsked by remember { mutableStateOf(false) }
+    val requestBack = { if (state.isDirty) isDiscardAsked = true else onBack() }
+    BackHandler(enabled = !state.isBusy, onBack = requestBack)
     val failed = state.failed
 
     Box(modifier.fillMaxSize()) {
@@ -78,7 +90,7 @@ fun PageEditorScreen(
                 Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack, enabled = !state.isBusy) {
+                IconButton(onClick = requestBack, enabled = !state.isBusy) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = stringResource(R.string.reader_back),
@@ -142,11 +154,13 @@ fun PageEditorScreen(
                             .padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(
-                            onClick = onRotate,
-                            enabled = !state.isBusy,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
+                        val hasSelection = !state.isBusy && state.selected.isNotEmpty()
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = onRotate,
+                                enabled = !state.isBusy,
+                                modifier = Modifier.weight(1f),
+                            ) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.RotateRight,
                                 contentDescription = null,
@@ -156,12 +170,12 @@ fun PageEditorScreen(
                                 stringResource(R.string.pages_rotate),
                                 modifier = Modifier.padding(start = 8.dp),
                             )
-                        }
-                        OutlinedButton(
-                            onClick = onExtract,
-                            enabled = !state.isBusy && state.selected.isNotEmpty(),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
+                            }
+                            OutlinedButton(
+                                onClick = onExtract,
+                                enabled = hasSelection,
+                                modifier = Modifier.weight(1f),
+                            ) {
                             Icon(
                                 Icons.Outlined.ContentCut,
                                 contentDescription = null,
@@ -171,6 +185,38 @@ fun PageEditorScreen(
                                 stringResource(R.string.pages_extract, state.selected.size),
                                 modifier = Modifier.padding(start = 8.dp),
                             )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { onMove(-1) }, enabled = hasSelection) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = stringResource(R.string.pages_move_back),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onDelete,
+                                enabled = hasSelection && state.selected.size < state.pageCount,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Delete,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    stringResource(R.string.pages_delete, state.selected.size),
+                                    modifier = Modifier.padding(start = 8.dp),
+                                )
+                            }
+                            OutlinedButton(onClick = { onMove(1) }, enabled = hasSelection) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.ArrowForward,
+                                    contentDescription = stringResource(R.string.pages_move_forward),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                         Button(
                             onClick = onSave,
@@ -193,6 +239,23 @@ fun PageEditorScreen(
             ) {
                 CircularProgressIndicator()
             }
+        }
+
+        if (isDiscardAsked) {
+            AlertDialog(
+                onDismissRequest = { isDiscardAsked = false },
+                title = { Text(stringResource(R.string.pages_discard_title)) },
+                text = { Text(stringResource(R.string.pages_discard_body)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        isDiscardAsked = false
+                        onBack()
+                    }) { Text(stringResource(R.string.pages_discard)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { isDiscardAsked = false }) { Text(stringResource(R.string.action_cancel)) }
+                },
+            )
         }
     }
 }
