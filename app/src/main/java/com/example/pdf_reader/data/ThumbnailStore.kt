@@ -2,10 +2,12 @@ package com.example.pdf_reader.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import javax.inject.Inject
 
 interface ThumbnailStore {
     val widthPx: Int
@@ -17,7 +19,9 @@ interface ThumbnailStore {
     fun delete(hash: String)
 }
 
-class FileThumbnailStore(private val context: Context) : ThumbnailStore {
+class FileThumbnailStore @Inject constructor(
+    @ApplicationContext private val context: Context,
+) : ThumbnailStore {
     override val widthPx: Int = WIDTH_PX
 
     override fun file(hash: String): File =

@@ -6,8 +6,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.LibraryRepositoryImpl
+import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.db.DocumentWithTags
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class RemovalRequest(
     val hash: String,
@@ -31,9 +33,11 @@ data class OpenDocument(
     val displayName: String,
 )
 
-class LibraryViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo = LibraryRepositoryImpl.get(application)
-
+@HiltViewModel
+class LibraryViewModel @Inject constructor(
+    application: Application,
+    private val repo: LibraryRepository,
+) : AndroidViewModel(application) {
     private fun cannotOpenMessage(): String =
         getApplication<Application>().getString(R.string.library_error_cannot_open_file)
 

@@ -3,6 +3,7 @@ package com.example.pdf_reader.data
 import android.net.Uri
 import com.example.pdf_reader.pdfium.PdfDocument
 import com.example.pdf_reader.pdfium.SaveFlags
+import javax.inject.Inject
 
 data class MergeInput(val displayName: String, val uri: Uri)
 
@@ -13,7 +14,7 @@ class MergeDestinationException : Exception()
 class MergeEmptyException : Exception()
 
 // New document. Sources stay open until saveTo. Original files are not written.
-class PdfMerger(private val files: DocumentFiles) {
+class PdfMerger @Inject constructor(private val files: DocumentFiles) {
     fun mergeInto(sources: List<MergeInput>, output: Uri): Int {
         require(sources.size >= 2) { "Need at least two PDFs" }
         if (sources.any { it.uri == output }) throw MergeDestinationException()

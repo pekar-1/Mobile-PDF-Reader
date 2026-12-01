@@ -16,23 +16,12 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val NAME = "pdf_reader.db"
 
-        @Volatile
-        private var instance: AppDatabase? = null
-
-        fun get(context: Context): AppDatabase {
-            return instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    NAME,
-                )
-                    // Pre-release dev builds shipped incompatible schemas as versions 1 and 2 without
-                    // migrations, so wipe those. From 3 on, upgrades must ship a Migration/AutoMigration.
-                    .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2)
-                    .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
-                    .build()
-                    .also { instance = it }
-            }
-        }
+        fun build(context: Context): AppDatabase =
+            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
+                // Pre-release dev builds shipped incompatible schemas as versions 1 and 2 without
+                // migrations, so wipe those. From 3 on, upgrades must ship a Migration/AutoMigration.
+                .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2)
+                .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+                .build()
     }
 }

@@ -1,20 +1,19 @@
 package com.example.pdf_reader.ui.reader
 
-import android.app.Application
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.pdf_reader.data.ContentDocumentFiles
-import com.example.pdf_reader.data.FileThumbnailStore
-import com.example.pdf_reader.data.LibraryRepositoryImpl
+import com.example.pdf_reader.data.DocumentFiles
+import com.example.pdf_reader.data.LibraryRepository
+import com.example.pdf_reader.data.ThumbnailStore
 import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.ui.pdf.search.SearchState
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,15 +30,14 @@ internal sealed interface ReaderState {
 }
 
 // Keeps the open document across rotation.
-internal class ReaderViewModel(
-    application: Application,
-    private val uri: Uri,
-    private val hash: String,
-) : AndroidViewModel(application) {
-
-    private val repository = LibraryRepositoryImpl.get(application)
-    private val files = ContentDocumentFiles(application)
-    private val thumbnails = FileThumbnailStore(application)
+@HiltViewModel(assistedFactory = ReaderViewModel.Factory::class)
+internal class ReaderViewModel @AssistedInject constructor(
+    @Assisted private val uri: Uri,
+    @Assisted private val hash: String,
+    private val repository: LibraryRepository,
+    private val files: DocumentFiles,
+    private val thumbnails: ThumbnailStore,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Loading)
     val state: StateFlow<ReaderState> = _state.asStateFlow()
@@ -104,12 +102,13 @@ internal class ReaderViewModel(
         }
     }
 
-    companion object {
-        private const val TAG = "ReaderViewModel"
-        private const val SAVE_DEBOUNCE_MS = 400L
+    @AssistedFactory
+    interface Factory {
+        fun create(uri: Uri, hash: String): ReaderViewModel
+    }
 
-        fun factory(uri: Uri, hash: String): ViewModelProvider.Factory = viewModelFactory {
-            initializer { ReaderViewModel(this[APPLICATION_KEY]!!, uri, hash) }
-        }
+    private companion object {
+        const val TAG = "ReaderViewModel"
+        const val SAVE_DEBOUNCE_MS = 400L
     }
 }

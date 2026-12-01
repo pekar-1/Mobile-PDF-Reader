@@ -5,7 +5,9 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.example.pdf_reader.pdfium.PdfDocument
 import com.example.pdf_reader.pdfium.PdfDocumentManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.FileNotFoundException
+import javax.inject.Inject
 
 // Opens PDFs behind content:// or file:// URIs.
 interface DocumentFiles {
@@ -16,7 +18,9 @@ interface DocumentFiles {
     fun openForWrite(uri: Uri): ParcelFileDescriptor
 }
 
-class ContentDocumentFiles(context: Context) : DocumentFiles {
+class ContentDocumentFiles @Inject constructor(
+    @ApplicationContext context: Context,
+) : DocumentFiles {
     private val resolver = context.applicationContext.contentResolver
 
     override suspend fun openManager(uri: Uri): PdfDocumentManager =

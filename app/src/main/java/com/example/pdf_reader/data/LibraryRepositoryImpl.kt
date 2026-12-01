@@ -11,6 +11,7 @@ import com.example.pdf_reader.data.db.DocumentEntity
 import com.example.pdf_reader.data.db.DocumentTagCrossRef
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.data.db.TagEntity
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,9 +20,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.security.MessageDigest
+import javax.inject.Inject
 
-class LibraryRepositoryImpl(
-    private val appContext: Context,
+class LibraryRepositoryImpl @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     private val db: AppDatabase,
     private val thumbnails: ThumbnailStore,
 ) : LibraryRepository {
@@ -157,20 +159,5 @@ class LibraryRepositoryImpl(
             }
         }
         return uri.lastPathSegment?.substringAfterLast('/') ?: "PDF"
-    }
-
-    companion object {
-        @Volatile
-        private var instance: LibraryRepository? = null
-
-        fun get(context: Context): LibraryRepository {
-            return instance ?: synchronized(this) {
-                instance ?: LibraryRepositoryImpl(
-                    context.applicationContext,
-                    AppDatabase.get(context),
-                    FileThumbnailStore(context.applicationContext),
-                ).also { instance = it }
-            }
-        }
     }
 }

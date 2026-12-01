@@ -6,24 +6,29 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.ViewModelProvider
 import com.example.pdf_reader.data.AppLanguage
 import com.example.pdf_reader.data.LibraryRepository
-import com.example.pdf_reader.data.LibraryRepositoryImpl
+import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.library.OpenDocument
 import com.example.pdf_reader.ui.pages.PageEditorActivity
-import com.example.pdf_reader.ui.isDarkTheme
 import com.example.pdf_reader.ui.rememberThemeMode
 import com.example.pdf_reader.ui.theme.Pdf_ReaderTheme
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.withCreationCallback
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReaderActivity : ComponentActivity() {
-    private lateinit var repository: LibraryRepository
+    @Inject
+    lateinit var repository: LibraryRepository
+
     private var documentHash: String? = null
 
     internal var viewModel: ReaderViewModel? = null
@@ -35,7 +40,6 @@ class ReaderActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        repository = LibraryRepositoryImpl.get(this)
         val uri = intent.data
         val hash = intent.getStringExtra(EXTRA_HASH)
         val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME).orEmpty()
@@ -44,7 +48,13 @@ class ReaderActivity : ComponentActivity() {
             return
         }
         documentHash = hash
-        val model = ViewModelProvider(this, ReaderViewModel.factory(uri, hash))[ReaderViewModel::class.java]
+        val model: ReaderViewModel by viewModels(
+            extrasProducer = {
+                defaultViewModelCreationExtras.withCreationCallback<ReaderViewModel.Factory> {
+                    it.create(uri, hash)
+                }
+            },
+        )
         viewModel = model
 
         enableEdgeToEdge()

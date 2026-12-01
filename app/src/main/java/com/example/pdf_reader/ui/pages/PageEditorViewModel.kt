@@ -7,20 +7,20 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.ContentDocumentFiles
-import com.example.pdf_reader.data.LibraryRepositoryImpl
+import com.example.pdf_reader.data.DocumentFiles
+import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.pdfium.PageEdits
 import com.example.pdf_reader.pdfium.PdfDocument
 import com.example.pdf_reader.pdfium.PdfDocumentManager
 import com.example.pdf_reader.pdfium.PdfRenderCancelToken
 import com.example.pdf_reader.pdfium.PdfRenderResult
 import com.example.pdf_reader.pdfium.SaveFlags
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -44,13 +44,14 @@ data class PageEditorUi(
     val busy: Boolean = false,
 )
 
-class PageEditorViewModel(
+@HiltViewModel(assistedFactory = PageEditorViewModel.Factory::class)
+class PageEditorViewModel @AssistedInject constructor(
     application: Application,
-    private val source: Uri,
-    val displayName: String,
+    @Assisted private val source: Uri,
+    @Assisted val displayName: String,
+    private val repo: LibraryRepository,
+    private val files: DocumentFiles,
 ) : AndroidViewModel(application) {
-    private val repo = LibraryRepositoryImpl.get(application)
-    private val files = ContentDocumentFiles(application)
     private val closed = AtomicBoolean(false)
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "pdfium-pages").apply { isDaemon = true }
@@ -252,14 +253,13 @@ class PageEditorViewModel(
 
     private fun text(id: Int): String = getApplication<Application>().getString(id)
 
-    companion object {
-        private const val THUMB_WIDTH = 180
+    @AssistedFactory
+    interface Factory {
+        fun create(source: Uri, displayName: String): PageEditorViewModel
+    }
 
-        fun factory(uri: Uri, displayName: String): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                PageEditorViewModel(this[APPLICATION_KEY]!!, uri, displayName)
-            }
-        }
+    private companion object {
+        const val THUMB_WIDTH = 180
     }
 }
 

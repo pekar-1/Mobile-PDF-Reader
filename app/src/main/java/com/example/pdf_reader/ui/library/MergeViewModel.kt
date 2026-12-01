@@ -6,14 +6,14 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pdf_reader.R
-import com.example.pdf_reader.data.LibraryRepositoryImpl
+import com.example.pdf_reader.data.LibraryRepository
 import com.example.pdf_reader.data.db.DocumentWithTags
-import com.example.pdf_reader.data.ContentDocumentFiles
 import com.example.pdf_reader.data.MergeDestinationException
 import com.example.pdf_reader.data.MergeEmptyException
 import com.example.pdf_reader.data.MergeInput
 import com.example.pdf_reader.data.MergeSourceException
 import com.example.pdf_reader.data.PdfMerger
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,11 +25,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
-class MergeViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo = LibraryRepositoryImpl.get(application)
-    private val merger = PdfMerger(ContentDocumentFiles(application))
-
+@HiltViewModel
+class MergeViewModel @Inject constructor(
+    application: Application,
+    private val repo: LibraryRepository,
+    private val merger: PdfMerger,
+) : AndroidViewModel(application) {
     private val _session = MutableStateFlow<MergeSession?>(null)
     val session: StateFlow<MergeSession?> = _session.asStateFlow()
 
