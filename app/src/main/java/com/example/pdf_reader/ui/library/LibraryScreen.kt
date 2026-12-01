@@ -64,13 +64,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.pdf_reader.R
+import com.example.pdf_reader.ui.theme.SCRIM_ALPHA
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.ui.rememberThemeMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val CollapseSpec = tween<Float>(durationMillis = 120)
-private val CollapseSizeSpec = tween<IntSize>(durationMillis = 120)
+private const val RELATIVE_TIME_REFRESH_MS = 15_000L
+private const val COLLAPSE_MILLIS = 120
+private val CollapseSpec = tween<Float>(durationMillis = COLLAPSE_MILLIS)
+private val CollapseSizeSpec = tween<IntSize>(durationMillis = COLLAPSE_MILLIS)
 
 @Composable
 fun LibraryScreen(
@@ -104,7 +107,7 @@ fun LibraryScreen(
 
     LaunchedEffect(Unit) {
         while (true) {
-            delay(15_000)
+            delay(RELATIVE_TIME_REFRESH_MS)
             nowMs = System.currentTimeMillis()
         }
     }
@@ -242,7 +245,7 @@ fun LibraryScreen(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f)),
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = SCRIM_ALPHA)),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()

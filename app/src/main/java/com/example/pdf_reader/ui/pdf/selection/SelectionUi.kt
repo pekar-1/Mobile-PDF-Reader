@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val HandleSize = 24.dp
+private val Offscreen = IntOffset(-100_000, -100_000)
 
 // Long press = select word, drag = extend. Taps are in viewerTapGestures.
 @Composable
@@ -105,7 +106,7 @@ private fun SelectionHandle(
             .offset {
                 registry.tick // Follow scrolling and zoom.
                 val tip = handleTip(isStart, selection, registry, layer)
-                    ?: return@offset IntOffset(-100_000, -100_000)
+                    ?: return@offset Offscreen
                 val sizePx = HandleSize.toPx()
                 IntOffset((if (isStart) tip.x - sizePx else tip.x).roundToInt(), tip.y.roundToInt())
             }

@@ -254,7 +254,7 @@ fun PdfViewer(
         val viewportWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else 0f
         zoom.viewportWidth = viewportWidth
         zoom.padding = paddingPx
-        zoom.pageAspect = { i -> sizes.getOrNull(i)?.let { (it.height / it.width).toFloat() } ?: 1.414f }
+        zoom.pageAspect = { i -> sizes.getOrNull(i)?.let { (it.height / it.width).toFloat() } ?: ZoomMath.DEFAULT_PAGE_ASPECT }
 
         val basePageWidthPx = viewportWidth.toInt()
         val renderWidthPx = if (basePageWidthPx > 0) {
@@ -409,8 +409,8 @@ private fun SinglePageView(
                     onDragStart = { total = 0f },
                     onDragEnd = {
                         when {
-                            total < -64f -> onTurnPage(1)
-                            total > 64f -> onTurnPage(-1)
+                            total < -PAGE_TURN_DRAG_PX -> onTurnPage(1)
+                            total > PAGE_TURN_DRAG_PX -> onTurnPage(-1)
                         }
                     },
                     onHorizontalDrag = { change, amount ->
@@ -474,6 +474,11 @@ private const val AUTO_SCROLL_EDGE = 0.08f
 
 private const val AUTO_SCROLL_SPEED = 0.5f
 
+private const val PAGE_TURN_DRAG_PX = 64f
+
+// Part of the viewport kept free around a search hit.
+private const val HIT_SCROLL_MARGIN = 0.1f
+
 // Scrolls only if the hit is not fully visible.
 private suspend fun scrollToHit(hit: SearchHit, list: LazyListState, zoom: ZoomState) {
     if (hit.rects.isEmpty()) return
@@ -485,7 +490,7 @@ private suspend fun scrollToHit(hit: SearchHit, list: LazyListState, zoom: ZoomS
     val viewportHeight = info.viewportSize.height.toFloat()
     val pageWidth = ZoomMath.pageWidth(zoom.viewportWidth, zoom.scale, zoom.padding)
     val itemHeight = { i: Int -> pageWidth * zoom.pageAspect(i) }
-    val margin = viewportHeight * 0.1f
+    val margin = viewportHeight * HIT_SCROLL_MARGIN
 
     val item = info.visibleItemsInfo.firstOrNull { it.index == hit.pageIndex }
     val top = item?.let { it.offset - info.viewportStartOffset + bounds.top * itemHeight(hit.pageIndex) }

@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.pdf_reader.R
+import com.example.pdf_reader.data.PdfMerger
+import com.example.pdf_reader.ui.theme.SCRIM_ALPHA
 import com.example.pdf_reader.ui.LocalThumbnailStore
 import com.example.pdf_reader.data.db.DocumentWithTags
 import com.example.pdf_reader.data.db.TagEntity
@@ -139,7 +141,7 @@ fun MergeScreen(
                         }
                         Button(
                             onClick = onContinue,
-                            enabled = session.selected.size >= 2 && !session.isSaving,
+                            enabled = session.selected.size >= PdfMerger.MIN_SOURCES && !session.isSaving,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_combine, session.selected.size))
@@ -147,7 +149,7 @@ fun MergeScreen(
                     } else {
                         Button(
                             onClick = onSave,
-                            enabled = session.order.size >= 2 && !session.isSaving,
+                            enabled = session.order.size >= PdfMerger.MIN_SOURCES && !session.isSaving,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.merge_save_copy))
@@ -161,7 +163,7 @@ fun MergeScreen(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f)),
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = SCRIM_ALPHA)),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()

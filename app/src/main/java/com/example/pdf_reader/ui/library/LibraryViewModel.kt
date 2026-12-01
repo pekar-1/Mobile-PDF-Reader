@@ -64,7 +64,7 @@ class LibraryViewModel @Inject constructor(
             item.document.displayName.contains(needle, ignoreCase = true) ||
                 item.tags.any { it.name.contains(needle, ignoreCase = true) }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun onPicked(uri: Uri) {
         viewModelScope.launch {
@@ -135,3 +135,6 @@ class LibraryViewModel @Inject constructor(
         _openEvents.emit(OpenDocument(uriString.toUri(), hash, displayName))
     }
 }
+
+// Keeps the flow alive across configuration changes.
+private const val STOP_TIMEOUT_MS = 5_000L

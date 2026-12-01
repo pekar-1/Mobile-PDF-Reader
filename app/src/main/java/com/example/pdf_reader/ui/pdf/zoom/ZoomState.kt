@@ -47,7 +47,7 @@ class ZoomState internal constructor(
     internal var padding = 0f
 
     // height / width of each page
-    internal var pageAspect: (Int) -> Float = { 1.414f }
+    internal var pageAspect: (Int) -> Float = { ZoomMath.DEFAULT_PAGE_ASPECT }
 
     // e.g. while dragging a selection handle
     var panEnabled = true
@@ -95,7 +95,7 @@ class ZoomState internal constructor(
 
     internal fun toggleZoom(focus: Offset) {
         if (animationJob?.isActive == true) return
-        val target = if (scale > ZoomMath.MIN_SCALE + 0.01f) ZoomMath.MIN_SCALE else ZoomMath.DOUBLE_TAP_SCALE
+        val target = if (scale > ZoomMath.MIN_SCALE + SCALE_EPSILON) ZoomMath.MIN_SCALE else ZoomMath.DOUBLE_TAP_SCALE
         animationJob = scope.launch {
             val anim = Animatable(1f)
             anim.animateTo(target / scale, tween(DOUBLE_TAP_MILLIS)) {
@@ -134,6 +134,7 @@ class ZoomState internal constructor(
 
     private companion object {
         const val DOUBLE_TAP_MILLIS = 220
+        const val SCALE_EPSILON = 0.01f
     }
 }
 

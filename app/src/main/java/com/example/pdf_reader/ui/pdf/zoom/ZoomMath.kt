@@ -9,6 +9,9 @@ object ZoomMath {
     const val MAX_SCALE = 5f
     const val DOUBLE_TAP_SCALE = 2.5f
 
+    // A4 height / width, used until real page sizes are known.
+    const val DEFAULT_PAGE_ASPECT = 1.414f
+
     // Render resolutions, as multiples of the fit-width page width
     val RENDER_BUCKETS = floatArrayOf(1f, 1.5f, 2f, 3f, 4f, 5f)
 

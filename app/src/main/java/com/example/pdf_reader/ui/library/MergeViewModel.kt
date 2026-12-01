@@ -39,7 +39,7 @@ class MergeViewModel @Inject constructor(
     val messages = _messages.asSharedFlow()
 
     val documents: StateFlow<List<DocumentWithTags>> = repo.observeDocuments()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun start(item: DocumentWithTags) {
         if (_session.value?.isSaving == true) return
@@ -101,7 +101,7 @@ class MergeViewModel @Inject constructor(
 
     fun continueToOrder() {
         val session = _session.value ?: return
-        if (session.isSaving || session.selected.size < 2) return
+        if (session.isSaving || session.selected.size < PdfMerger.MIN_SOURCES) return
         val docs = documents.value
         val visual = visualMergeKeys(
             pinnedHashes = docs.filter { it.document.isPinned }.map { it.document.hash },
@@ -122,7 +122,7 @@ class MergeViewModel @Inject constructor(
 
     fun save(output: Uri) {
         val session = _session.value ?: return
-        if (session.isSaving || session.step != MergeStep.Order || session.order.size < 2) return
+        if (session.isSaving || session.step != MergeStep.Order || session.order.size < PdfMerger.MIN_SOURCES) return
         val outputString = output.toString()
         val inputs = resolve(session)
         if (inputs == null) {
@@ -172,3 +172,6 @@ class MergeViewModel @Inject constructor(
         }
     }
 }
+
+// Keeps the flow alive across configuration changes.
+private const val STOP_TIMEOUT_MS = 5_000L

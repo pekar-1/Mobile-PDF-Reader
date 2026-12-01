@@ -146,8 +146,8 @@ internal fun ReaderScreen(
 
         AnimatedVisibility(
             visible = isChromeShown,
-            enter = fadeIn(tween(90)) + slideInVertically(tween(90)) { -it / 3 },
-            exit = fadeOut(tween(70)) + slideOutVertically(tween(70)) { -it / 3 },
+            enter = fadeIn(tween(CHROME_ENTER_MILLIS)) + slideInVertically(tween(CHROME_ENTER_MILLIS)) { -it / 3 },
+            exit = fadeOut(tween(CHROME_EXIT_MILLIS)) + slideOutVertically(tween(CHROME_EXIT_MILLIS)) { -it / 3 },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             Column(
@@ -198,3 +198,6 @@ internal fun ReaderScreen(
         }
     }
 }
+
+private const val CHROME_ENTER_MILLIS = 90
+private const val CHROME_EXIT_MILLIS = 70

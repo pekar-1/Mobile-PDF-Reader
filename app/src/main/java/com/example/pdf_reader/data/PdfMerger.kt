@@ -16,7 +16,7 @@ class MergeEmptyException : Exception()
 // New document. Sources stay open until saveTo. Original files are not written.
 class PdfMerger @Inject constructor(private val files: DocumentFiles) {
     fun mergeInto(sources: List<MergeInput>, output: Uri): Int {
-        require(sources.size >= 2) { "Need at least two PDFs" }
+        require(sources.size >= MIN_SOURCES) { "Need at least $MIN_SOURCES PDFs" }
         if (sources.any { it.uri == output }) throw MergeDestinationException()
         val opened = mutableListOf<PdfDocument>()
         PdfDocument.createNew().use { dest ->
@@ -41,5 +41,9 @@ class PdfMerger @Inject constructor(private val files: DocumentFiles) {
                 opened.forEach { runCatching { it.close() } }
             }
         }
+    }
+
+    companion object {
+        const val MIN_SOURCES = 2
     }
 }
