@@ -105,6 +105,7 @@ fun ReaderTopBar(
             DropdownMenu(
                 expanded = isMenuOpen,
                 onDismissRequest = { isMenuOpen = false },
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.toc_title)) },

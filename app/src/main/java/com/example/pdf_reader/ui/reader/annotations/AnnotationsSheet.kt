@@ -60,6 +60,7 @@ internal fun AnnotationsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp),
